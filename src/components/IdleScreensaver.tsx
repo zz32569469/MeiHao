@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/site-config";
 
 // 訪客 2 分鐘沒有任何操作，就把 ALICe 趴桌的像素循環影片蓋滿畫面（像螢幕保護程式）；
-// 滑鼠、鍵盤、滾輪、觸控一動就收起來。影片第一格與最後一格相同，loop 起來是無縫的。
+// 蓋上後只有按任意鍵、點一下或觸控才收起來（移動滑鼠、滾輪不算）。影片第一格與最後一格相同，loop 起來是無縫的。
 const IDLE_MS = 120_000;
 const FADE_MS = 700;
 // 剛蓋上時瀏覽器可能因為版面改變補發 pointer 事件，這段時間內的事件不算「動了」。
@@ -61,7 +61,13 @@ export default function IdleScreensaver() {
       );
     };
 
-    const onActivity = (event: Event) => {
+    // 還沒蓋上時，任何操作都重新計時。
+    const onActivity = () => {
+      if (phaseRef.current === "hidden") armIdle();
+    };
+
+    // 蓋上後只有按鍵、點擊、觸控能叫醒；手機沒有鍵盤，所以點擊觸控也算。
+    const onWake = (event: Event) => {
       if (phaseRef.current === "shown") {
         if (performance.now() - shownAt < ARM_DELAY_MS) return;
         // 蓋著的時候按鍵只用來叫醒，不要觸發底下有焦點的按鈕或捲動。
@@ -71,28 +77,38 @@ export default function IdleScreensaver() {
       armIdle();
     };
 
+    // 蓋著時滾輪不收起，也不要捲動底下的頁面。
+    const onWheel = (event: WheelEvent) => {
+      if (phaseRef.current !== "hidden") event.preventDefault();
+      onActivity();
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       const moved =
         Math.abs(event.clientX - lastX) > MOVE_THRESHOLD_PX ||
         Math.abs(event.clientY - lastY) > MOVE_THRESHOLD_PX;
       lastX = event.clientX;
       lastY = event.clientY;
-      if (moved) onActivity(event);
+      if (moved) onActivity();
     };
 
-    const events = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
-    for (const name of events) {
-      window.addEventListener(name, onActivity, { capture: true, passive: name !== "keydown" });
+    const wakeEvents = ["pointerdown", "keydown", "touchstart"] as const;
+    for (const name of wakeEvents) {
+      window.addEventListener(name, onWake, { capture: true, passive: name !== "keydown" });
     }
     window.addEventListener("pointermove", onPointerMove, { capture: true, passive: true });
+    window.addEventListener("scroll", onActivity, { capture: true, passive: true });
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
     armIdle();
 
     return () => {
       media.removeEventListener("change", syncMotion);
-      for (const name of events) {
-        window.removeEventListener(name, onActivity, { capture: true });
+      for (const name of wakeEvents) {
+        window.removeEventListener(name, onWake, { capture: true });
       }
       window.removeEventListener("pointermove", onPointerMove, { capture: true });
+      window.removeEventListener("scroll", onActivity, { capture: true });
+      window.removeEventListener("wheel", onWheel, { capture: true });
       window.clearTimeout(idleTimer);
       window.clearTimeout(leaveTimer);
     };
