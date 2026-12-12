@@ -114,6 +114,18 @@ export default function IdleScreensaver() {
     };
   }, []);
 
+  // 蓋著時鎖住頁面捲動，桌機右邊的捲軸不露出來；一開始收起就解鎖，
+  // 捲軸回來造成的版面寬度變化藏在淡出的畫面底下。overflow: hidden 不會改動捲動位置。
+  useEffect(() => {
+    if (phase !== "shown") return;
+    const html = document.documentElement;
+    const previous = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = previous;
+    };
+  }, [phase]);
+
   // 每次蓋上都從第一格（原圖）開始播，收起後暫停。
   useEffect(() => {
     const video = videoRef.current;
