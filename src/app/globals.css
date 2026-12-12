@@ -98,6 +98,17 @@ body {
   }
 }
 
+/* 待機影片：蓋滿畫面，人物偏左所以裁切時往左靠；像素畫面放大用最近鄰 */
+.idle-screensaver__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+  image-rendering: pixelated;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

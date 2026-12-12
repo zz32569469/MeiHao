@@ -4,6 +4,7 @@ import Script from "next/script";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import PetalField from "@/components/PetalField";
+import IdleScreensaver from "@/components/IdleScreensaver";
 import { BASE_PATH, SITE_URL } from "@/lib/site-config";
 import "./globals.css";
 
@@ -77,6 +78,7 @@ export default function RootLayout({
         <main className="flex-1 bg-bg">{children}</main>
         <Footer />
         <PetalField />
+        <IdleScreensaver />
       </body>
     </html>
   );
