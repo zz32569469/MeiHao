@@ -1,29 +1,10 @@
-import Image from "next/image";
-import RoomGallery from "@/components/room/RoomGallery";
-import { BASE_PATH } from "@/lib/site-config";
+import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
+import TitleScreen from "@/components/game/TitleScreen";
+
+// 首頁：canonical 指向自己（標題和介紹用根版面的）
+export const metadata: Metadata = pageMeta("/", null, "MeihAO 的像素遊戲風個人網站：作品、ALICe、開發日誌，和我住過的房間。");
 
 export default function Home() {
-  return (
-    <div
-      id="home"
-      className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-6 py-10"
-    >
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative h-20 w-20 flex-none overflow-hidden border-[3px] border-accent">
-          <Image src={`${BASE_PATH}/avatar.jpg`} alt="MeihAO" fill className="object-cover" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="font-serif text-3xl font-bold tracking-wide sm:text-4xl">MeihAO</h1>
-          <p className="max-w-xl text-muted">
-            愛玩遊戲的軟體工程師。這裡記錄我住過的房間，和當時的自己。
-          </p>
-          <p className="font-mono text-xs tracking-wide text-muted">
-            點家具逛逛。每搬一次家，就在這裡留下一間房間。
-          </p>
-        </div>
-      </header>
-
-      <RoomGallery />
-    </div>
-  );
+  return <TitleScreen />;
 }

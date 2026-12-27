@@ -184,20 +184,25 @@ export default function SnakeGame() {
   }, [colors, setDirection, reportScore]);
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex w-full justify-between font-mono text-xs tracking-wide text-muted" style={{ maxWidth: WIDTH }}>
+    <div className="game-board flex flex-col items-center gap-3">
+      <p className="sr-only" role="status">
+        {gameOver ? `GAME OVER，分數 ${score}，最高 ${best}` : started ? "遊戲開始" : ""}
+      </p>
+      <div className="game-board__top flex w-full justify-between font-mono text-xs tracking-wide text-muted" style={{ maxWidth: WIDTH }}>
         <span>SCORE {score}</span>
         <span>BEST {best}</span>
       </div>
-      <div className="relative">
+      <div className="game-board__canvas relative">
         <canvas ref={canvasRef} className="max-w-full border-2 border-line" />
         {gameOver && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
             <p className="font-bold text-status">GAME OVER</p>
+            {/* 手機橫放很矮時分數列捲出畫面，結束時在這裡也看得到這局的分數 */}
+            <p className="text-ink">SCORE {score} · BEST {best}</p>
             <button
               type="button"
               onClick={reset}
-              className="border-2 border-accent bg-accent px-3 py-1 text-xs font-bold text-on-accent"
+              className="px-btn px-btn--primary"
             >
               重新開始
             </button>
@@ -205,11 +210,17 @@ export default function SnakeGame() {
         )}
         {!gameOver && !started && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
-            <p className="font-bold text-ink">按方向鍵開始</p>
+            <p className="font-bold text-ink">
+              <span className="game-on-keys">按方向鍵開始</span>
+              <span className="game-on-touch">點方向鍵開始</span>
+            </p>
           </div>
         )}
       </div>
-      <p className="font-mono text-xs text-muted">方向鍵 / WASD：移動</p>
+      <p className="game-board__hint text-muted">
+        <span className="game-on-keys">方向鍵 / WASD：移動</span>
+        <span className="game-on-touch">點方向鍵移動</span>
+      </p>
       <TouchDpad onDirection={setDirection} />
     </div>
   );

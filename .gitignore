@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 建置前產生的字型子集（scripts/subset-font.mjs）
+/public/fonts/

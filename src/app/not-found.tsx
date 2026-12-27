@@ -1,27 +1,23 @@
 import Link from "next/link";
-import PlumBlossomMark from "@/components/PlumBlossomMark";
+import GameScreen from "@/components/game/GameScreen";
+import PixelWindow from "@/components/ui/PixelWindow";
 
 export default function NotFound() {
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-start gap-6 px-6 py-24">
-      <span className="inline-flex w-fit items-center gap-2 border-2 border-status px-2.5 py-1 font-mono text-xs tracking-wide text-status uppercase before:h-1.5 before:w-1.5 before:bg-status before:content-['']">
-        STATUS · 404
-      </span>
-      <div className="py-2 opacity-70">
-        <PlumBlossomMark className="scale-150" />
-      </div>
-      <h1 className="font-serif text-4xl font-bold tracking-wide sm:text-5xl">
-        這裡沒有花
-      </h1>
-      <p className="max-w-xl text-lg text-muted">
-        你要找的頁面不存在，可能是連結打錯了，或這裡本來就還沒長出東西。
-      </p>
-      <Link
-        href="/"
-        className="border-2 border-accent bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-strong hover:border-accent-strong"
-      >
-        回首頁
-      </Link>
-    </section>
+    <GameScreen title="未探索區域">
+      <PixelWindow title="踏入了未探索區域" className="mx-auto max-w-xl">
+        <div className="flex flex-col gap-5">
+          <p className="text-muted">地圖上沒有這個地方，可能是連結打錯了，或這裡還沒蓋好。</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/map" className="px-btn px-btn--primary">
+              回地圖
+            </Link>
+            <Link href="/" className="px-btn">
+              回標題
+            </Link>
+          </div>
+        </div>
+      </PixelWindow>
+    </GameScreen>
   );
 }

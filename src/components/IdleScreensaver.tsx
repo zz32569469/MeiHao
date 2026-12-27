@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/site-config";
+import { isReducedMotion, useReducedMotion } from "@/lib/motion";
+import { setScreensaverOn } from "@/lib/screensaver";
 
 // 訪客 2 分鐘沒有任何操作，就把 ALICe 趴桌的像素循環影片蓋滿畫面（像螢幕保護程式）；
 // 蓋上後只有按任意鍵、點一下或觸控才收起來（移動滑鼠、滾輪不算）。影片第一格與最後一格相同，loop 起來是無縫的。
@@ -20,15 +22,11 @@ export default function IdleScreensaver() {
   const [phase, setPhase] = useState<Phase>("hidden");
   // 第一次待機時才放進 <video>，平常逛網站不會下載影片。
   const [mounted, setMounted] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
   const phaseRef = useRef<Phase>("hidden");
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => setReduceMotion(media.matches);
-    syncMotion();
-    media.addEventListener("change", syncMotion);
 
     let idleTimer: number | undefined;
     let leaveTimer: number | undefined;
@@ -57,7 +55,7 @@ export default function IdleScreensaver() {
       window.clearTimeout(leaveTimer);
       leaveTimer = window.setTimeout(
         () => go("hidden"),
-        media.matches ? 0 : FADE_MS,
+        isReducedMotion() ? 0 : FADE_MS,
       );
     };
 
@@ -66,12 +64,16 @@ export default function IdleScreensaver() {
       if (phaseRef.current === "hidden") armIdle();
     };
 
-    // 蓋上後只有按鍵、點擊、觸控能叫醒；手機沒有鍵盤，所以點擊觸控也算。
+    // 蓋上後只有按鍵、點擊、觸控、手把能叫醒；手機沒有鍵盤，所以點擊觸控也算。
     const onWake = (event: Event) => {
       if (phaseRef.current === "shown") {
+        // 蓋著的時候按鍵只用來叫醒：不要觸發底下有焦點的按鈕或捲動，也不要傳到燈城、小遊戲自己聽的按鍵
+        // （例：按 Esc 叫醒卻同時回到標題、按方向鍵叫醒卻同時開始遊戲）
+        if (event.type === "keydown") {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
         if (performance.now() - shownAt < ARM_DELAY_MS) return;
-        // 蓋著的時候按鍵只用來叫醒，不要觸發底下有焦點的按鈕或捲動。
-        if (event.type === "keydown") event.preventDefault();
         dismiss();
       }
       armIdle();
@@ -92,6 +94,48 @@ export default function IdleScreensaver() {
       if (moved) onActivity();
     };
 
+    // 手把不會產生 DOM 事件：有手把時每個畫面影格看一次（短按一下只有約 0.1 秒，隔太久看會漏掉），
+    // 按鍵或搖桿有變化就當成操作（蓋著時叫醒）。
+    // 只比「變化」：一直按著或卡住的鍵不會讓待機永遠不出現；剛讀到的狀態只記下來、不算一次操作。
+    let padSig: string | null = null;
+    let padRaf = 0;
+    const readPadSig = () => {
+      let pads: (Gamepad | null)[] = [];
+      try {
+        pads = navigator.getGamepads?.() ?? [];
+      } catch {
+        return null;
+      }
+      const parts: string[] = [];
+      for (const p of pads) {
+        if (!p || !p.connected) continue;
+        const buttons = p.buttons.map((b) => (b.pressed ? 1 : 0)).join("");
+        const axes = p.axes.map((a) => (Math.abs(a) > 0.5 ? Math.sign(a) : 0)).join(",");
+        parts.push(`${p.index}:${buttons}:${axes}`);
+      }
+      return parts.length ? parts.join("|") : null;
+    };
+    const pollPad = () => {
+      const sig = readPadSig();
+      if (sig !== null && padSig !== null && sig !== padSig) onWake(new Event("gamepad"));
+      padSig = sig;
+      padRaf = window.requestAnimationFrame(pollPad);
+    };
+    const startPadPoll = () => {
+      if (!padRaf) padRaf = window.requestAnimationFrame(pollPad);
+    };
+    const onPadDisconnect = () => {
+      if (readPadSig() === null && padRaf) {
+        window.cancelAnimationFrame(padRaf);
+        padRaf = 0;
+        padSig = null;
+      }
+    };
+    window.addEventListener("gamepadconnected", startPadPoll);
+    window.addEventListener("gamepaddisconnected", onPadDisconnect);
+    padSig = readPadSig();
+    if (padSig !== null) startPadPoll();
+
     const wakeEvents = ["pointerdown", "keydown", "touchstart"] as const;
     for (const name of wakeEvents) {
       window.addEventListener(name, onWake, { capture: true, passive: name !== "keydown" });
@@ -102,13 +146,15 @@ export default function IdleScreensaver() {
     armIdle();
 
     return () => {
-      media.removeEventListener("change", syncMotion);
       for (const name of wakeEvents) {
         window.removeEventListener(name, onWake, { capture: true });
       }
       window.removeEventListener("pointermove", onPointerMove, { capture: true });
       window.removeEventListener("scroll", onActivity, { capture: true });
       window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("gamepadconnected", startPadPoll);
+      window.removeEventListener("gamepaddisconnected", onPadDisconnect);
+      window.cancelAnimationFrame(padRaf);
       window.clearTimeout(idleTimer);
       window.clearTimeout(leaveTimer);
     };
@@ -141,6 +187,12 @@ export default function IdleScreensaver() {
   }, [phase, mounted]);
 
   const visible = phase === "shown";
+
+  // 蓋滿時通知底下的頁面（燈城、花瓣、頁內影片）停下來；收起或離開時恢復
+  useEffect(() => {
+    setScreensaverOn(visible);
+    return () => setScreensaverOn(false);
+  }, [visible]);
 
   return (
     <div

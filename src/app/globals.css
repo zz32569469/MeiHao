@@ -1,46 +1,62 @@
 @import "tailwindcss";
 
+/* 全站用到的字的子集（建置前 scripts/subset-font.mjs 產生，約 30 KB）。
+   路徑要帶 basePath（/MeiHao，和 next.config.ts、site-config 同步）。缺字時退回完整字型。 */
+@font-face {
+  font-family: "Fusion Pixel Subset";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/MeiHao/fonts/fusion-pixel-subset.woff2") format("woff2");
+}
+
+/* 白天：暮色。整站走暗色調（深底、骨白字、淡金強調），白天比夜晚亮一階、偏暖 */
 :root {
-  --bg: #ece5d3;
-  --surface: #f8f4e8;
-  --ink: #241f18;
-  --muted: #6d6249;
-  --line: #cabf9d;
-  --accent: #9c4e1b;
-  --accent-strong: #c96a28;
-  --accent-dim: #7a4118;
-  --status: #8a3a29;
-  --on-accent: #f8f4e8;
+  --bg: #1c1a16;
+  --surface: #26231d;
+  --ink: #e9e0cb;
+  --muted: #a89c82;
+  --line: #3d372c;
+  --accent: #c9a45c;
+  --accent-strong: #e0c07a;
+  --accent-dim: #6e5a34;
+  --status: #cc6e55;
+  --on-accent: #14120e;
   --blossom: #ab8683;
   --blossom-dim: #8c6b68;
-  --frame-bg: #c2b190;
+  /* 像素視窗：外框、內框、底色 */
+  --win-outline: #000;
+  --win-frame: #8f7646;
+  --win-bg: #211e19;
+  --win-groove: #12100d;
+  --frame-margin: 0px;
+  /* 標題、提示用中性色；金色只留給選中與主要按鈕 */
+  --title: #e6d7b2;
+  --cursor: #e0c07a;
+  color-scheme: dark;
 }
 
+/* 夜晚：更深、更冷一點 */
 .dark {
-  --bg: #16130f;
-  --surface: #1f1a14;
-  --ink: #e8ddc7;
-  --muted: #9a8c74;
-  --line: #3a3022;
-  --accent: #c8752e;
-  --accent-strong: #e8933f;
-  --accent-dim: #6b4420;
-  --status: #a4432f;
-  --on-accent: #16130f;
+  --bg: #0d0c0a;
+  --surface: #16140f;
+  --ink: #e6dcc6;
+  --muted: #988c74;
+  --line: #2c271f;
+  --accent: #b8944f;
+  --accent-strong: #d9b56a;
+  --accent-dim: #5a4828;
+  --status: #c4634b;
+  --on-accent: #0d0c0a;
   --blossom: #b99490;
   --blossom-dim: #8f716d;
-  --frame-bg: #0d0b08;
-}
-
-:root {
-  --frame-margin: 0px;
-  --nav-reserve: 4rem;
-}
-
-@media (min-width: 1280px) {
-  :root {
-    --frame-margin: 56px;
-  }
+  --win-outline: #000;
+  --win-frame: #6e6250;
+  --win-bg: #14120e;
+  --win-groove: #070605;
+  --title: #e2d3ae;
+  --cursor: #d9b56a;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -54,30 +70,1755 @@
   --color-accent-dim: var(--accent-dim);
   --color-status: var(--status);
   --color-on-accent: var(--on-accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-noto-serif-tc);
+  /* 全站像素字：縫合像素字體 12px，字級用 12 的整數倍才清楚 */
+  --font-sans: "Fusion Pixel Subset", "Fusion Pixel 12px Proportional TC", monospace;
+  --font-mono: "Fusion Pixel Subset", "Fusion Pixel 12px Proportional TC", monospace;
+  --font-serif: "Fusion Pixel Subset", "Fusion Pixel 12px Proportional TC", monospace;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 24px;
+  --text-sm--line-height: 1.5;
+  --text-base: 24px;
+  --text-base--line-height: 1.5;
+  --text-lg: 24px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 24px;
+  --text-xl--line-height: 1.5;
+  --text-2xl: 36px;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 36px;
+  --text-3xl--line-height: 1.4;
+  --text-4xl: 48px;
+  --text-4xl--line-height: 1.3;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 1.3;
 }
 
+/* 不設平滑捲動：換頁、瀏覽器返回時直接到位，不會看著整頁滑過去（站內也沒有頁內錨點要用它） */
 html {
-  scroll-behavior: smooth;
+  scrollbar-color: var(--line) var(--bg);
 }
 
 body {
-  background: var(--frame-bg);
-  color: var(--color-ink);
-  padding-top: calc(var(--frame-margin) + var(--nav-reserve));
-  padding-bottom: var(--frame-margin);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 1.5;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* 像素字只有一種粗細，粗體交給顏色區分，避免瀏覽器假粗體糊掉 */
+b,
+strong,
+.font-bold,
+.font-black,
+.font-semibold,
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 4px solid var(--accent-strong);
   outline-offset: 2px;
 }
 
-.section-anchor {
-  scroll-margin-top: calc(var(--frame-margin) + 1rem);
+/* ── 視窗：不圍框。上緣一條往右淡掉的金線、底下一條很淡的線，靠深一點的底色和留白分區 ── */
+.px-window {
+  position: relative;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.12));
+  background-color: var(--win-bg);
+  color: var(--ink);
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+  border-image: linear-gradient(90deg, var(--win-frame), rgb(143 118 70 / 0.35) 55%, rgb(143 118 70 / 0)) 1;
+  padding: 24px;
+}
+.px-window__title {
+  margin-bottom: 16px;
+  color: var(--title);
+  font-size: 24px;
+}
+.px-window__title--lg {
+  font-size: 36px;
+}
+/* 自己排間距的標題（文章、列表）：Tailwind 的 mb-0 在 layer 裡壓不過這裡，所以用修飾 class */
+/* 作品集卡片：左邊是燈城壁龕裡那盞燈 */
+.works-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.works-card__lamp {
+  flex: none;
+  width: 80px;
+  height: 120px;
+  border: 2px solid var(--accent-dim);
+}
+.works-card__lamp img {
+  display: block;
+  width: 80px;
+  height: 120px;
+  image-rendering: pixelated;
+}
+html.dark .works-card__lamp-day,
+html:not(.dark) .works-card__lamp-night {
+  display: none !important;
+}
+/* 手機直放：文字繞著燈排、按鈕排到燈下面用整寬，不擠成一行七個字、按鈕不折兩列 */
+@media (max-width: 479px) {
+  .works-card {
+    display: block;
+  }
+  .works-card::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+  .works-card__lamp {
+    float: left;
+    margin: 0 12px 12px 0;
+  }
+  /* 標題旁邊只剩燈右邊的窄欄：年份一律放在標題下面，每張卡一樣 */
+  .works-card > div > :first-child {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .works-card > div {
+    display: block;
+  }
+  .works-card > div > * + * {
+    margin-top: 16px;
+  }
+  /* 燈旁邊只放標題和年份；簡介和按鈕都從燈下面整寬開始，不會第一行夾在燈旁邊 */
+  .works-card > div > :nth-child(2) {
+    clear: both;
+  }
+}
+.px-window__title--flush {
+  margin-bottom: 0;
+}
+@media (max-width: 639px) {
+  .px-window {
+    padding: 16px;
+  }
+  /* 手機內文維持 24px，行距拉開、文章寫短段 */
+  body {
+    line-height: 1.7;
+  }
+}
+
+/* ── 像素按鈕 ─────────────────────────────── */
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 4px solid var(--win-outline);
+  background: var(--win-bg);
+  box-shadow: inset 0 -4px 0 var(--line);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+}
+.px-btn:hover {
+  color: var(--accent-strong);
+}
+.px-btn:active {
+  box-shadow: inset 0 4px 0 var(--line);
+}
+.px-btn[aria-pressed="true"] {
+  border-color: var(--accent-strong);
+  color: var(--accent-strong);
+}
+.px-btn[aria-pressed="true"]::before {
+  content: "▶";
+  color: var(--cursor);
+}
+/* 主要按鈕（試玩、回地圖）：實心；次要的維持一般按鈕 */
+.px-btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: inset 0 -4px 0 var(--accent-dim);
+}
+.px-btn--primary:hover {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+.px-btn[data-hover] {
+  color: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+/* ── 時光屋（240×180 像素房間，整數倍放大）──────── */
+.pixel-room {
+  position: relative;
+  flex: none;
+  /* 透明底：房間直接浮在網頁底色上，腳下一圈很淡的暗影 */
+  background: radial-gradient(ellipse 46% 26% at 50% 78%, rgb(0 0 0 / 0.35), transparent 70%);
+}
+.pixel-room__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.pixel-room__layer[hidden],
+html:not(.dark) .pixel-room__still--night,
+.dark .pixel-room__still--day {
+  display: none;
+}
+.pixel-room__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.25);
+}
+/* 時光屋的家具內容：像 RPG 的對話框貼在畫面底部，房間還看得到 */
+.pixel-room__overlay--bottom {
+  align-items: flex-end;
+  /* 貼齊畫面底邊，背後壓暗一點：面板下面不再露出半行被切斷的字（有手勢列的手機留安全區） */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgb(0 0 0 / 0.45);
+}
+.pixel-room__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 85vh;
+  overflow: hidden;
+}
+/* 標題列固定，內容這一塊自己捲 */
+.pixel-room__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* 平常佔下面一半多、房間還看得到；矮的筆電（例 1280×720）一半放不下周邊清單，最多長到 480px（不超過 85%） */
+.pixel-room__overlay--bottom .pixel-room__panel {
+  max-width: 960px;
+  max-height: max(55dvh, min(85dvh, 480px));
+}
+/* 只有一行字的小面板（Email）：背後壓暗多一點，不和底下的卡片文字混在一起 */
+.pixel-room__overlay--dim {
+  background: rgb(0 0 0 / 0.65);
+}
+
+/* ── 遊戲選單（▶ 游標）─────────────────────── */
+.px-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.px-menu__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 8px 8px 40px;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.px-menu__item[data-active="true"] {
+  color: var(--accent-strong);
+}
+.px-menu__item[data-active="true"]::before {
+  content: "▶";
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  color: var(--cursor);
+  animation: pxCursor 1s steps(1) infinite;
+}
+.px-menu__item:focus-visible {
+  outline-offset: -4px;
+}
+.px-menu__label {
+  font-size: 24px;
+}
+.px-menu__hint {
+  color: var(--muted);
+}
+@keyframes pxCursor {
+  50% {
+    opacity: 0;
+  }
+}
+.reduce-motion .px-menu__item[data-active="true"]::before {
+  animation: none;
+}
+/* 選單下方跟著游標換的說明列 */
+.px-menu__footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 4px solid var(--line);
+  color: var(--muted);
+}
+.px-menu__footer {
+  display: grid;
+}
+.px-menu__footer > * {
+  grid-area: 1 / 1;
+}
+.px-menu__footer-sizer {
+  display: none;
+  visibility: hidden;
+}
+/* 手機直放的首頁選單靠下排：說明變高會把選單往上推、手指底下換成別項，所以高度固定成最長那段
+   （其他地方選單靠上排，說明只往下長，不用佔這個高度） */
+@media (max-width: 639px) {
+  .title-screen__menu .px-menu__footer-sizer {
+    display: block;
+  }
+}
+
+/* ── 像素大地圖（/map）────────────────────── */
+.px-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.px-map__wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.px-map__stage {
+  position: relative;
+  overflow: hidden;
+}
+.px-map__layer {
+  position: absolute;
+  top: 0;
+}
+.px-map__img,
+.px-map__hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.px-map__img {
+  image-rendering: pixelated;
+  user-select: none;
+}
+/* 白天是暮色：地圖小島的陽光草地降飽和、壓暗，和霧裡的燈城像同一個世界（夜晚用夜晚那張，不套） */
+html:not(.dark) .px-map__img {
+  filter: saturate(0.45) brightness(0.75) sepia(0.1);
+}
+.px-map__hit polygon {
+  fill: transparent;
+  cursor: pointer;
+}
+.px-map__hit polygon[data-active="true"] {
+  fill: rgb(255 207 106 / 0.12);
+}
+.px-map__plates li {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.px-map__plate {
+  position: relative;
+  display: block;
+  padding: 0.1em 0.45em;
+  border: 2px solid #6e6250;
+  background: rgb(10 9 7 / 0.86);
+  color: #ece3cc;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* 選中：深底不變，框和字改亮金；▶ 收在牌子裡 */
+.px-map__plate[data-active="true"] {
+  border-color: #d9b56a;
+  color: #f6edd8;
+  box-shadow: 0 0 6px rgb(217 181 106 / 0.45);
+}
+.px-map__plate[data-active="true"]::before {
+  content: "▶";
+  margin-right: 0.25em;
+  color: #d9b56a;
+  animation: pxCursor 1s steps(1) infinite;
+}
+.reduce-motion .px-map__plate[data-active="true"]::before {
+  animation: none;
+}
+.px-map__marker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--cursor);
+  text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink);
+  pointer-events: none;
+  animation: pxMarker 0.66s steps(1) infinite;
+}
+@keyframes pxMarker {
+  50% {
+    transform: translate(-50%, calc(-100% - 2px));
+  }
+}
+.reduce-motion .px-map__marker {
+  animation: none;
+}
+/* 小地圖沒有名牌：▼ 右邊標出指著的是哪裡（上面會被地圖框切掉） */
+.px-map__marker-name {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  border: 2px solid #d9b56a;
+  background: rgb(10 9 7 / 0.86);
+  color: #f6edd8;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+.px-map__list {
+  width: 100%;
+  max-width: 40rem;
+  padding-top: 12px;
+  border-top: 4px solid var(--line);
+}
+/* 手機橫放這類矮又夠寬的螢幕：清單放到地圖右邊，第一屏就看得到 */
+@media (max-height: 499px) and (min-width: 600px) {
+  .px-map {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+  }
+  /* 地圖最寬 480，窄的時候以島的中心裁掉兩側海面，讓清單放得下 */
+  .px-map__wrap {
+    flex: 0 1 480px;
+    min-width: 0;
+  }
+  .px-map__list {
+    flex: 0 0 auto;
+    width: 240px;
+    padding-top: 0;
+    padding-left: 16px;
+    border-top: 0;
+    border-left: 4px solid var(--line);
+  }
+  /* 五個地點加下面那句說明，310 高也放得下（每項 40px） */
+  .px-map__list .px-menu__item {
+    padding-block: 2px;
+  }
+  .px-map__list .px-menu__footer {
+    margin-top: 2px;
+    padding-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+/* 手機直放比較矮的（例 375×667）：清單每項收成 42px、說明改小字，五個地點和說明一屏看得到 */
+@media (max-width: 639px) and (max-height: 760px) {
+  .px-map {
+    gap: 8px;
+  }
+  .px-map__list {
+    padding-top: 4px;
+  }
+  .px-map__list .px-menu__item {
+    padding-block: 3px;
+  }
+  .px-map__list .px-menu__footer {
+    margin-top: 4px;
+    padding-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}.px-map__plate:focus-visible {
+  outline-offset: 2px;
+}
+.px-map__hint {
+  width: 100%;
+  max-width: 40rem;
+  padding-top: 12px;
+  border-top: 4px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+}
+.px-map__keys {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a89d8a;
+}
+@media (min-width: 768px) {
+  .px-map__keys {
+    font-size: 24px;
+  }
+}
+.px-map__hint-name {
+  margin-right: 0.75em;
+  color: var(--accent-strong);
+}
+
+/* 橫向探索（/explore）：畫布整數倍放大，文字與按鈕是網頁元素 */
+/* 畫面兩側沒畫到的地方塗成深色，像電影的黑邊 */
+/* 探索頁的顏色取自燈城夜景：天頂的深藍黑、燈的淡金、紙頁的骨白 */
+.px-explore {
+  --ex-void: #060a13;
+  --ex-panel: rgb(6 10 19 / 0.86);
+  --ex-ink: #eee4c8;
+  --ex-muted: #a8a593;
+  --ex-line: #61739a;
+  --ex-gold: #ffd890;
+  --ex-gold-dim: #d88a38;
+}
+.px-explore__band {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--ex-void);
+}
+.px-explore__stage {
+  position: relative;
+  margin: 0 auto;
+  outline: none;
+  overflow: hidden; /* 地名標籤捲出畫面時裁掉 */
+}
+/* 焦點框只在用鍵盤時出現（一進來程式自己 focus 時不畫，免得像一圈外框） */
+:root:not([data-kbd]) .px-explore__stage:focus-visible {
+  outline: none;
+}
+.px-explore__stage:focus-visible {
+  /* 鋪滿畫面時是整個視窗有焦點：內縮一條很淡的線就好，不要像外框 */
+  outline: 2px solid rgb(143 118 70 / 0.4);
+  outline-offset: -2px;
+}
+/* 量好大小之前先撐滿（和量完的大小只差幾 px），不會從 300×150 的小框跳成整屏、把下面的東西推開 */
+.px-explore__stage--unsized {
+  width: var(--ex-pre-w, 100%);
+  height: var(--ex-stage-h, 100dvh);
+}
+.px-explore__stage--unsized canvas {
+  width: 100%;
+  height: 100%;
+}
+.px-explore__stage canvas {
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none; /* 按住拖著走時不被頁面捲動搶走 */
+}
+/* 固定在視窗正中：畫面量好大小之前不會跟著畫面從小框跳到整屏 */
+.px-explore__loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+/* 載入失敗時的重試鈕：接在說明後面另起一行 */
+.px-explore__retry {
+  display: flex;
+  width: max-content;
+  margin-top: 12px;
+}
+/* 場景裡的地名標籤：位置由 ExploreStage 跟著鏡頭改 transform */
+.px-explore__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 8px;
+  border: 2px solid var(--ex-line);
+  background: var(--ex-panel);
+  color: var(--ex-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* 還沒發現的細節：一粒不動的暖白小點（找到就收掉，不和場景的燈搶） */
+.px-explore__mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #fff3d1;
+  opacity: 0.9;
+  /* 轉 45 度成菱形，外面一圈暗邊和不動的暖金光暈，和背景的方形雜點、星點分得開 */
+  /* 暗邊加深：落在燈火、光柱這種亮底上也分得出來 */
+  box-shadow:
+    0 0 0 1px rgb(6 10 19 / 0.9),
+    0 0 0 2px rgb(242 201 125 / 0.6),
+    0 0 0 3px rgb(6 10 19 / 0.45),
+    0 0 8px 3px rgb(242 201 125 / 0.3);
+  pointer-events: none;
+}
+.px-explore__mark--focus {
+  opacity: 1;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(6 10 19 / 0.7),
+    0 0 0 2px rgb(242 201 125 / 0.9),
+    0 0 10px 4px rgb(242 201 125 / 0.5);
+}
+/* 強制色彩（高對比主題）：光暈會被拿掉，改用系統的文字色和醒目色畫菱形 */
+@media (forced-colors: active) {
+  .px-explore__mark {
+    forced-color-adjust: none;
+    background: CanvasText;
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px Canvas,
+      0 0 0 4px Highlight;
+  }
+  /* 正對著的那個：內外顏色對調，不只靠變大分辨 */
+  .px-explore__mark.px-explore__mark--focus {
+    background: Highlight;
+    box-shadow:
+      0 0 0 2px Canvas,
+      0 0 0 4px CanvasText;
+  }
+}
+.px-explore__stage--talk .px-explore__mark {
+  opacity: 0;
+}
+/* 說明框開著時，下面的地點列先壓暗（點畫面翻頁時，不會以為這排也是翻頁用的） */
+.px-explore:has(.px-explore__stage--talk) .px-explore__list,
+.px-explore:has(.px-explore__stage--talk) .px-explore__turn {
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+/* 走到右邊盡頭：後面的路還沒鋪，提示從地圖去 */
+/* 盡頭訊息放左下：盡頭時她站在畫面右邊的斷口前，放右下會蓋住她的腳和斷口 */
+.px-explore__end {
+  position: absolute;
+  left: 16px;
+  bottom: 56px;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border: 0;
+  border-top: 2px solid var(--ex-gold-dim);
+  background: var(--ex-panel);
+  color: var(--ex-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.px-explore__end-link .px-hud__key {
+  margin-left: 4px;
+}
+.px-explore__end-link {
+  margin: 0 4px;
+  color: var(--ex-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.px-explore__end:hover .px-explore__end-link,
+.px-explore__end:focus-visible .px-explore__end-link {
+  color: #fff4d6;
+}
+/* 對話框開著時，場景上的標籤先收起來 */
+.px-explore__stage--talk .px-explore__label {
+  visibility: hidden;
+}
+/* 走近門或細節時浮出的提示：釘在那個東西上方（位置由 ExploreStage 跟著鏡頭改） */
+.px-explore__prompt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 24px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--ex-gold-dim) 25%, var(--ex-gold-dim) 75%, transparent) 1;
+  background: linear-gradient(90deg, transparent, var(--ex-panel) 20%, var(--ex-panel) 80%, transparent);
+  color: var(--ex-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: px-explore-rise 0.18s steps(3) both;
+}
+/* 文字變長（例：瀏覽器翻成英文）時不超出場景：寬度最多到兩邊各留 12px，放不下就換行 */
+.px-explore__prompt,
+.px-explore__hint {
+  max-width: calc(100% - 24px);
+}
+.px-explore__prompt {
+  white-space: normal;
+}
+.px-explore__prompt::after {
+  /* 往下指著那個東西的小三角 */
+  content: "";
+  position: absolute;
+  left: var(--tip, 50%);
+  bottom: -8px;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-top-color: var(--ex-gold-dim);
+}
+/* 東西太高、提示框放不進上排按鈕下面時：放在 ◆ 下面，尖角朝上 */
+.px-explore__prompt--below::after {
+  top: -8px;
+  bottom: auto;
+  border-top-color: transparent;
+  border-bottom-color: var(--ex-gold-dim);
+}
+.px-explore__prompt-key {
+  color: var(--ex-gold);
+}
+/* 窄的畫面：鍵盤說明也分行，不超出畫面（只分鍵盤那段；觸控的另外排） */
+@media (max-width: 719px) {
+  .px-explore__on-keys .px-explore__hint-break {
+    display: block;
+    height: 0;
+    overflow: hidden;
+  }
+}
+/* 鍵盤、滑鼠和觸控各顯示自己的說法 */
+.px-explore__on-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .px-explore__on-keys {
+    display: none;
+  }
+  .px-explore__on-touch {
+    display: inline;
+  }
+  /* 觸控時這是要按的鈕：補上金框和實心底，看得出能點；底完全不透明，蓋住的 ◆ 不會淡淡透出來讓人想點 */
+  .px-explore__prompt {
+    min-height: 44px;
+    padding: 4px 16px;
+    border: 2px solid var(--ex-gold-dim);
+    border-image: none;
+    background: rgb(6 10 19);
+  }
+  .px-explore__end-link .px-hud__key {
+    display: none;
+  }
+}
+/* 調查的文字框：畫面上方（ALICe 和正在看的東西都在下半），深底、上下兩條兩端淡掉的金線 */
+.px-explore__dialog {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: min(calc(100% - 24px), 84%, 640px);
+  transform: translateX(-50%);
+  padding: 10px 24px 8px;
+  border: 0;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--ex-gold-dim) 12%, var(--ex-gold-dim) 88%, transparent) 1;
+  background: linear-gradient(90deg, rgb(12 11 10 / 0.6), rgb(12 11 10 / 0.9) 10%, rgb(12 11 10 / 0.9) 90%, rgb(12 11 10 / 0.6));
+  color: var(--ex-ink);
+  cursor: pointer;
+  animation: px-explore-fade 0.24s steps(4) both;
+  /* 文字變長（例：瀏覽器翻成英文）時頁尾和連結不被場景底邊切掉，改成在框裡捲 */
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+.px-explore__dialog:focus-visible {
+  /* 開著就是焦點所在，上下兩條金線改亮表示 */
+  outline: none;
+  border-image: linear-gradient(90deg, transparent, var(--ex-gold) 12%, var(--ex-gold) 88%, transparent) 1;
+}
+.px-explore__dialog-name {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ex-gold);
+  letter-spacing: 0.15em;
+}
+.px-explore__dialog-text {
+  min-height: 1.5em;
+  margin-top: 4px;
+  font-size: 24px;
+  line-height: 1.5;
+}
+.px-explore__dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.px-explore__dialog-more {
+  color: var(--ex-muted);
+}
+/* 調查高處的東西（破旗、拱石）時，對話框改放下面，不蓋住它 */
+.px-explore__dialog--low {
+  top: auto;
+  bottom: 12px;
+}
+/* 很窄的畫面說明框比較高，連中高處的東西（吊著的鏡子）也會被蓋住 */
+@media (max-width: 359px) {
+  .px-explore__dialog--mid {
+    top: auto;
+    bottom: 12px;
+  }
+  /* 320 寬：24px 的說明框會佔掉大半個畫面，放哪裡都蓋住東西，改成和狀態列一樣的 12px */
+  .px-explore__dialog .px-explore__dialog-name,
+  .px-explore__dialog .px-explore__dialog-text {
+    font-size: 12px;
+  }
+  .px-explore__dialog .px-explore__dialog-text {
+    min-height: 3em;
+  }
+}
+/* 對話框開著時，操作說明先藏起來（動畫照走，關掉後不會整條重新浮出） */
+.px-explore__stage--talk .px-explore__hint {
+  visibility: hidden;
+}
+.px-explore__dialog-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  white-space: nowrap;
+  padding: 0 10px;
+  border: 2px solid var(--ex-gold);
+  color: var(--ex-gold);
+}
+.px-explore__dialog-link:hover {
+  background: var(--ex-gold);
+  color: #0e0c09;
+}
+/* 很小的畫面才縮成 12px（手機橫放 375 高、320 寬直放都放得下 24px） */
+@media (max-width: 299px), (max-height: 339px) {
+  .px-explore__dialog-text {
+    font-size: 12px;
+    min-height: 3em;
+  }
+}
+/* 對話框開著時，進場的地名先收起來，不疊在字上 */
+.px-explore__stage--talk .px-explore__area {
+  display: none;
+}
+/* 用 Tab 叫出地點清單時，操作說明先收起來 */
+.px-explore:has(.px-explore__list:focus-within) .px-explore__hint {
+  visibility: hidden;
+}
+/* 地名浮現：第一次走進來時，名字和兩條細線慢慢浮出再淡掉 */
+.px-explore__area {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  /* 照高度算（百分比的 padding 是照寬度算，寬螢幕會壓到燈架） */
+  padding-top: 9vh;
+  pointer-events: none;
+  animation: px-explore-area 3.6s ease-in-out both;
+}
+.px-explore__area--still {
+  animation: px-explore-area-still 2.2s steps(1) both;
+}
+.px-explore__area-name {
+  position: relative;
+  padding: 10px 40px;
+  color: #efe6cf;
+  font-size: 36px;
+  line-height: 1.4;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-shadow: 0 0 2px #000, 2px 2px 0 #000;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgb(0 0 0 / 0.55), transparent 75%);
+}
+.px-explore__area-name::before,
+.px-explore__area-name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ex-gold-dim) 30%, var(--ex-gold-dim) 70%, transparent);
+}
+.px-explore__area-name::before {
+  top: 0;
+}
+.px-explore__area-name::after {
+  bottom: 0;
+}
+.px-explore__area-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ex-gold);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+@media (max-width: 559px), (max-height: 480px) {
+  .px-explore__area-name {
+    font-size: 24px;
+    padding: 8px 24px;
+  }
+}
+/* 矮螢幕（手機橫放）：地名往上收，不壓到守燈台；盡頭訊息放到上排按鈕下面，下面放不下 */
+@media (max-height: 480px) {
+  .px-explore__area {
+    padding-top: 5%;
+  }
+  /* 窄的橫放：右上那排按鈕伸到中間，地名放到那排下面 */
+  @media (max-width: 719px) {
+    .px-explore__area {
+      padding-top: 60px;
+    }
+  }
+  .px-explore__end {
+    top: 56px;
+    bottom: auto;
+  }
+}
+/* 進門：暗場 */
+.px-explore__fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: px-explore-fade 0.36s steps(6) both;
+}
+/* 地點頁：從門走進來時黑幕退開、名稱浮一下 */
+.px-arrive {
+  --ex-gold-dim: #8f7646;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #000;
+  pointer-events: none;
+  animation: px-arrive 1.4s ease-out both;
+}
+@keyframes px-arrive {
+  0%,
+  30% {
+    background-color: rgb(0 0 0 / 1);
+    opacity: 1;
+  }
+  70% {
+    background-color: rgb(0 0 0 / 0);
+    opacity: 1;
+  }
+  100% {
+    background-color: rgb(0 0 0 / 0);
+    opacity: 0;
+  }
+}
+.px-explore__found {
+  align-self: center;
+  padding: 0 8px;
+  color: var(--ex-gold, #d9b56a);
+  font-size: 12px;
+  line-height: 1.5;
+  text-shadow: 0 0 2px #000, 1px 1px 0 #000;
+  white-space: nowrap;
+}
+.px-explore__found--all {
+  color: var(--accent-strong);
+  text-shadow: 0 0 6px rgb(217 181 106 / 0.45);
+}
+.px-explore__fallback {
+  /* 排在上排按鈕下面，不和「標題」「設定」疊在一起 */
+  padding: 68px 16px 24px;
+}
+.px-explore__fallback a {
+  color: var(--ex-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.px-explore__fallback a:hover,
+.px-explore__fallback a:focus-visible {
+  color: #fff4d6;
+}
+.px-explore__fallback-tall {
+  display: none;
+}
+/* 載入不了時「手機橫放，看得到更遠」沒有意義 */
+.px-explore:has(.px-explore__fallback) .px-explore__turn {
+  display: none !important;
+}
+@keyframes px-explore-rise {
+  from {
+    opacity: 0;
+    margin-top: 6px;
+  }
+}
+@keyframes px-explore-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes px-explore-area {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes px-explore-area-still {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.reduce-motion .px-explore__prompt,
+.reduce-motion .px-explore__dialog {
+  animation: none;
+}
+/* 地點清單：平常收著（地圖 M、數字 1～5 也到得了），用 Tab 移過去才浮在畫面下方 */
+.px-explore__list {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  clip-path: inset(50%);
+  opacity: 0;
+}
+.px-explore__list:focus-within {
+  clip-path: none;
+  opacity: 1;
+}
+.px-explore__list ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.px-explore__list .px-btn {
+  min-height: 36px;
+  border-width: 2px;
+  border-color: var(--ex-line);
+  background: var(--ex-panel);
+  box-shadow: none;
+  color: var(--ex-ink);
+  font-size: 12px;
+}
+.px-explore__list [aria-current="location"] {
+  border-color: var(--ex-gold);
+  color: var(--ex-gold);
+}
+/* 剛進來時的操作說明：下方浮幾秒再淡掉 */
+.px-explore__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 4px 24px;
+  background: linear-gradient(90deg, transparent, rgb(6 10 19 / 0.8) 20%, rgb(6 10 19 / 0.8) 80%, transparent);
+  color: var(--ex-ink);
+  width: max-content;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  pointer-events: none;
+  animation: px-explore-hint 12s ease-in-out both;
+}
+.px-explore__hint-line {
+  display: block;
+  text-align: center;
+}
+.px-explore__hint--still {
+  animation: px-explore-area-still 12s steps(1) both;
+}
+/* 和畫面上留 12 秒對齊：前半秒淡入，最後一秒多淡出 */
+@keyframes px-explore-hint {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* 手機直放：畫面下面的空白提示可以橫放 */
+.px-explore__turn {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 767px) {
+  /* 直放：畫面貼齊上緣（狀態列疊在畫面上），下面那塊當操作區 */
+  .px-explore__band {
+    align-items: start;
+  }
+  /* 和程式量的一樣：直放時畫面下面留 136px 給地點按鈕 */
+  .px-explore__stage--unsized {
+    height: var(--ex-stage-h, calc(100dvh - 136px));
+  }
+  /* 下面那塊當操作區：五個地點直接擺出來，點一下就到 */
+  /* 畫面下面剩下的整塊：按鈕在裡面置中；「手機橫放」那行接在按鈕下面，
+     放不下時整行折到右邊第二欄、被切掉（不會只露出半行） */
+  .px-explore__list {
+    left: 0;
+    right: 0;
+    top: var(--ex-stage-h, calc(100dvh - 136px));
+    bottom: 0;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    /* 折到第二欄的那行整個落在右邊內距外面 */
+    column-gap: 24px;
+    overflow: hidden;
+    padding: 12px;
+    clip-path: none;
+    opacity: 1;
+  }
+  .px-explore__list > * {
+    width: 100%;
+  }
+  .px-explore__list .px-btn {
+    min-height: 48px;
+    font-size: 24px;
+  }
+  /* 直放時場景上的字也用 24px（窄螢幕只能 12 或 24，12 在手機上太小） */
+  .px-explore__prompt,
+  .px-explore__hint,
+  .px-explore__end,
+  .px-explore__dialog-name {
+    font-size: 24px;
+  }
+  /* 盡頭訊息放到上排按鈕下面：放在下面會蓋住她和她腳下的斷口 */
+  .px-explore__end {
+    top: 68px;
+    bottom: auto;
+  }
+  /* 直放上排沒有地圖鈕：載入不了時改指下面的地點按鈕 */
+  .px-explore__fallback-wide {
+    display: none;
+  }
+  .px-explore__fallback-tall {
+    display: inline;
+  }
+  /* 下面已經有五個地點，上排的地圖鈕收起來（窄螢幕上排才擠得下） */
+  .px-explore__hud-map {
+    display: none !important;
+  }
+  /* 矮的小手機（例 320×568），或很窄的（320 寬的大字會折成三排）：地點按鈕回到 12px */
+  @media (max-width: 359px) {
+    .px-explore__list .px-btn {
+      min-height: 44px;
+      font-size: 12px;
+    }
+  }
+  @media (max-height: 699px) {
+    .px-explore__list .px-btn {
+      min-height: 44px;
+      font-size: 12px;
+    }
+    /* 「手機橫放」那行放不下，收起來 */
+    .px-explore__turn {
+      display: none !important;
+    }
+    /* 矮的畫面她的腳離畫面下緣很近：第一次的說明縮成 12px 兩行，貼在畫面下緣、她的腳下 */
+    .px-explore__hint {
+      top: calc(var(--ex-stage-h, 100dvh) - 48px);
+      bottom: auto;
+      font-size: 12px;
+    }
+    .px-explore__hint .px-explore__hint-break--soft {
+      display: inline;
+      height: auto;
+    }
+    /* 盡頭訊息也縮成一行，不和斷口外小燈塔的提示疊在一起 */
+    .px-explore__end {
+      font-size: 12px;
+    }
+  }
+  /* 觸控說明分兩行：一行一個動作 */
+  .px-explore__hint-break {
+    display: block;
+    height: 0;
+    overflow: hidden;
+  }
+  .px-explore__turn {
+    display: block;
+    margin: 16px 0 0;
+    pointer-events: none;
+    color: var(--ex-muted);
+    font-size: 24px;
+    text-align: center;
+  }
+}
+.px-bullet {
+  position: relative;
+  padding-left: 40px;
+}
+.px-bullet::before {
+  content: "◆";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+.px-portrait {
+  border: 4px solid var(--win-outline);
+  box-shadow: 0 0 0 4px var(--win-frame);
+}
+
+/* ── 地點頁上方狀態列 ─────────────────────── */
+/* 狀態列黏在上面時，Tab 到的東西要捲到它下面，不被蓋住 */
+html {
+  scroll-padding-top: 88px;
+}
+.px-hud {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-bottom: 4px solid var(--line);
+  /* 黏在上面時，捲上來的內文先在底線下淡掉，不會半截字直接頂著頁名 */
+  box-shadow: 0 12px 10px -6px rgb(0 0 0 / 0.75);
+}
+.px-hud > .px-btn {
+  flex: none;
+  white-space: nowrap;
+}
+.px-hud__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 24px;
+  color: var(--title);
+  text-align: center;
+}
+.px-hud__key {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* 手機橫放這類矮螢幕：狀態列變薄、不黏在上面，把高度留給畫面 */
+@media (max-height: 499px) {
+  html {
+    scroll-padding-top: 0;
+  }
+  .px-hud {
+    position: static;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+    box-shadow: none;
+  }
+  /* 頁名維持 24px（上排按鈕本來就 44 高，一行時上排不會變高）；長的文章標題放不下就換兩行，不截斷 */
+  .px-hud__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.5;
+  }
+}
+@media (max-width: 639px) {
+  .px-hud {
+    gap: 8px;
+    padding: 12px 8px;
+  }
+  .px-hud__key {
+    display: none;
+  }
+}
+/* 換頁後焦點放在頁名上只是讓鍵盤、螢幕報讀從這裡接著走，頁名不是按鈕，不畫焦點框 */
+.px-hud__title:focus {
+  outline: none;
+}
+/* 手機直放擠不下：按鈕排一列，地點名稱換到下一行整行放（橫放一列放得下，不換） */
+@media (max-width: 639px) and (min-height: 500px) {
+  .px-hud:not(.px-hud--overlay) {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 8px 8px 10px;
+  }
+  .px-hud:not(.px-hud--overlay) .px-btn {
+    padding-inline: 10px;
+  }
+  .px-hud__title {
+    order: 3;
+    flex: 1 0 100%;
+    line-height: 1.25;
+  }
+}
+
+.px-hud__right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+/* 疊在探索畫面上的狀態列：沒有底色，從上往下淡掉的暗帶，按鈕變薄 */
+.px-hud.px-hud--overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  margin: 0;
+  padding: 8px 12px 24px;
+  border: 0;
+  background: linear-gradient(rgb(6 10 19 / 0.6), transparent);
+  box-shadow: none;
+  pointer-events: none;
+}
+/* 設定視窗也畫在狀態列裡：整個視窗要點得到 */
+.px-hud--overlay .px-dialog {
+  pointer-events: auto;
+}
+.px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 2px solid var(--ex-line, #61739a);
+  background: rgb(6 10 19 / 0.7);
+  box-shadow: none;
+  color: var(--ex-ink, #eee4c8);
+  font-size: 12px;
+  pointer-events: auto;
+}
+.px-hud--overlay .px-btn:not(.px-dialog .px-btn):hover,
+.px-hud--overlay .px-btn:not(.px-dialog .px-btn):focus-visible {
+  border-color: var(--ex-gold, #ffd890);
+  color: #fff6e0;
+}
+.px-hud--overlay .px-btn:not(.px-dialog .px-btn)[aria-pressed="true"]::before {
+  content: none;
+}
+.px-hud--overlay .px-hud__key {
+  color: #a99d84;
+}
+@media (hover: none) and (pointer: coarse) {
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
+    min-height: 44px;
+  }
+  .px-hud--overlay .px-hud__key {
+    display: none;
+  }
+}
+/* 場景 2 倍以上（最矮 320 的 2 倍是 640）：介面字跟著放大 */
+@media (min-width: 1200px) and (min-height: 640px) {
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn),
+  .px-hud--overlay .px-explore__found {
+    font-size: 24px;
+  }
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
+    min-height: 44px;
+  }
+  /* 大螢幕（場景 2～3 倍）：場景上的字跟著放大，不要比狀態列還小 */
+  .px-explore__prompt,
+  .px-explore__hint,
+  .px-explore__end,
+  .px-explore__dialog-name,
+  .px-explore__dialog-foot,
+  .px-explore__list .px-btn {
+    font-size: 24px;
+  }
+  .px-explore__area-sub {
+    font-size: 24px;
+  }
+  .px-explore__dialog {
+    width: min(calc(100% - 24px), 72%, 960px);
+  }
+  .px-explore__dialog-link {
+    min-height: 44px;
+  }
+}
+/* 場景 2 倍但寬不到 1200（例平板橫放 1024×768）：說明框的名字、翻頁提示和浮出的調查提示跟正文一樣 24px，不要只剩一半大 */
+@media (min-width: 640px) and (min-height: 640px) {
+  .px-explore__prompt,
+  .px-explore__dialog-name,
+  .px-explore__dialog-foot {
+    font-size: 24px;
+  }
+}
+/* 地圖這種剛好一屏的頁：螢幕高到放得下內容、放不下頁尾時（例 768 高），頁尾整排排到第一屏下面，不露半截
+   （頁尾在 640 寬以上是一列 96px；換行變高也只會更往下） */
+@media (min-width: 640px) and (max-height: 815px) {
+  .game-screen--fill {
+    min-height: calc(100dvh + 96px);
+  }
+}
+/* 場景 3 倍（例 1920×1080）：介面字也跟著到 36px，和場景的像素一樣大 */
+@media (min-width: 1200px) and (min-height: 960px) {
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn),
+  .px-hud--overlay .px-explore__found,
+  .px-explore__prompt,
+  .px-explore__hint,
+  .px-explore__end,
+  .px-explore__dialog-name,
+  .px-explore__dialog-foot,
+  .px-explore__dialog-text,
+  .px-explore__list .px-btn {
+    font-size: 36px;
+  }
+  .px-hud--overlay .px-hud__key {
+    font-size: 24px;
+  }
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
+    min-height: 60px;
+    padding: 6px 16px;
+  }
+  .px-explore__area-name {
+    font-size: 48px;
+  }
+  .px-explore__area-sub {
+    font-size: 24px;
+  }
+  .px-explore__dialog {
+    width: min(calc(100% - 24px), 72%, 1320px);
+  }
+  .px-explore__prompt {
+    min-height: 56px;
+  }
+}
+/* 窄螢幕：全部找到時只寫「✦ 7／7」，狀態列才擠得下 */
+@media (max-width: 559px) {
+  .px-explore__found-long {
+    display: none;
+  }
+}
+/* 對話框開著時收起來，只看文字 */
+.px-explore__band--talk .px-hud--overlay {
+  visibility: hidden;
+}
+
+/* ── 設定視窗 ─────────────────────────────── */
+.px-dialog {
+  margin: auto;
+  width: min(92vw, 480px);
+  max-height: 90dvh;
+}
+/* 手機橫放這類矮螢幕：設定視窗收緊，「關閉」不用捲就按得到 */
+@media (max-height: 499px) {
+  .px-dialog {
+    width: min(92vw, 600px);
+    max-height: calc(100dvh - 16px);
+    padding: 12px 20px;
+  }
+  .px-dialog .px-window__title {
+    margin-bottom: 8px;
+  }
+  .px-dialog > .flex-col {
+    gap: 8px;
+  }
+  /* 說明那段改小字，三行變兩行，「關閉」留在畫面裡 */
+  .px-dialog .text-muted {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+/* 遮罩調淺：開著設定切日夜，後面的畫面變化看得到 */
+.px-dialog::backdrop {
+  background: rgb(0 0 0 / 0.25);
+}
+
+/* ── 標題畫面 ─────────────────────────────── */
+.title-screen {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  color: #f3e6cc;
+}
+.title-screen__bg {
+  position: absolute;
+  inset: 0;
+}
+.title-screen__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+  image-rendering: pixelated;
+  filter: brightness(0.55);
+}
+/* 白天（暮色）：首頁也亮一階，換了看得出來 */
+html:not(.dark) .title-screen__media {
+  filter: brightness(0.75);
+}
+/* 桌機：選單那一側和最下面壓暗一點，字不會壓在亮的手和袖子上 */
+@media (min-width: 640px) {
+  .title-screen__bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(4 6 12 / 0.8), rgb(4 6 12 / 0.5) 32%, transparent 52%),
+      linear-gradient(to top, rgb(4 6 12 / 0.55), transparent 14%);
+  }
+}
+.title-screen__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 64px 24px 140px;
+  max-width: 560px;
+}
+@media (min-width: 768px) {
+  .title-screen__content {
+    padding: 72px 72px 140px;
+  }
+}
+/* 標誌：骨白偏金、只有黑色落影和很淡的光暈，安靜一點 */
+.title-screen__logo {
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: 6px;
+  color: #ece0c4;
+  text-shadow:
+    0 0 16px rgb(217 181 106 / 0.3),
+    4px 4px 0 #000;
+}
+@media (min-width: 768px) {
+  .title-screen__logo {
+    font-size: 96px;
+  }
+}
+.title-screen__sub {
+  position: relative;
+  padding-top: 12px;
+  color: #b9a983;
+  letter-spacing: 2px;
+  /* 手機上副標壓在銀髮上：四周一圈黑邊撐住對比 */
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 2px 2px 0 #000;
+}
+.title-screen__sub::before {
+  /* 標誌和副標之間一條往右淡掉的細線 */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(100%, 320px);
+  height: 2px;
+  background: linear-gradient(90deg, #8f7646, transparent);
+}
+/* 標題畫面固定用夜晚配色的視窗，白天主題也一樣（背景是夜景影片） */
+.title-screen__menu {
+  --win-outline: #000;
+  --win-frame: #e8c99a;
+  --win-bg: rgb(18 14 10 / 0.88);
+  --ink: #f3e6cc;
+  --accent-strong: #ffcf6a;
+  --cursor: #ffcf6a;
+  --muted: #c8b48e;
+  --line: #4a3a26;
+  --win-groove: #0d0b08;
+  width: min(100%, 360px);
+  padding: 0;
+  /* 不用方框：文字直接浮在畫面上，選中那一項後面一條往右淡掉的光帶 */
+  background: none;
+  border: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+.title-screen__menu .px-menu__item {
+  padding: 10px 16px 10px 40px;
+  color: #cfc3a6;
+  text-shadow: 2px 2px 0 #000;
+}
+.title-screen__menu .px-menu__item[data-active="true"] {
+  --band-line: rgb(217 181 106 / 0.4);
+  color: #f6edd8;
+  /* 上下兩條細線和光帶都往右淡掉，右邊沒有硬邊 */
+  background:
+    linear-gradient(90deg, var(--band-line), transparent) top left / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--band-line), transparent) bottom left / 100% 2px no-repeat,
+    linear-gradient(90deg, rgb(217 181 106 / 0.3), rgb(217 181 106 / 0.1) 55%, transparent);
+}
+.title-screen__menu .px-menu__item[data-active="true"]::before {
+  top: 10px;
+  left: 12px;
+  color: #d9b56a;
+}
+/* 鍵盤焦點：光帶上下的金線變亮（不另外畫方框） */
+.title-screen__menu .px-menu__item:focus-visible {
+  --band-line: #d9b56a;
+  outline: none;
+}
+.title-screen__menu .px-menu__footer {
+  margin-top: 16px;
+  padding: 12px 0 0;
+  border-top: 0;
+  background: linear-gradient(90deg, #6e6250, transparent) top left / 100% 2px no-repeat;
+  color: #b9a983;
+  text-shadow: 2px 2px 0 #000;
+}
+/* 手機直立：上標題、中間露出 ALICe 的臉、下面選單 */
+/* 影片只佔上面六成，臉露在標題和選單之間；下緣漸層融進黑底 */
+/* 直放的平板（例 768×1024、1024×1366）也用這種上下配置：左右排會讓選單壓在她臉上 */
+@media (max-width: 639px), (orientation: portrait) {
+  .title-screen__bg {
+    bottom: 36%;
+  }
+  .title-screen__media {
+    object-position: 42% 40%;
+  }
+  .title-screen__bg::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 35%;
+    background: linear-gradient(to bottom, transparent, #000);
+  }
+  .title-screen__content {
+    min-height: 100dvh;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px 16px 128px;
+  }
+  .title-screen__logo {
+    font-size: 48px;
+  }
+  .title-screen__menu {
+    width: 100%;
+  }
+  .title-screen__corner {
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+  }
+}
+/* 直放平板：上下配置但字和間距用平板的大小 */
+@media (orientation: portrait) and (min-width: 640px) {
+  .title-screen__content {
+    max-width: none;
+    padding: 48px 48px 140px;
+  }
+  .title-screen__logo {
+    font-size: 96px;
+  }
+  .title-screen__menu {
+    width: min(100%, 420px);
+  }
+  .title-screen__corner {
+    left: 48px;
+    right: 48px;
+    bottom: 24px;
+  }
+}
+/* 觸控裝置不顯示鍵盤操作說明 */
+@media (hover: none) and (pointer: coarse) {
+  .title-screen__hint {
+    display: none !important;
+  }
+}
+.title-screen__hint {
+  color: #c2b69b;
+  text-shadow: 2px 2px 0 #000;
+}
+.title-screen__corner {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  --muted: #d8c4a0;
+  --ink: #f3e6cc;
+  --line: #6b5a40;
+  --surface: rgb(18 14 10 / 0.88);
+  --accent: #d9b56a;
+  --accent-strong: #f0d9a4;
+  text-shadow: 2px 2px 0 #000;
+}
+/* 手機橫放這類矮螢幕：標誌縮小、間距收緊，選單和下面那行說明一屏看得到；訪客數和連結移到右下角 */
+@media (max-height: 499px) and (orientation: landscape) {
+  .title-screen__bg {
+    bottom: 0;
+  }
+  .title-screen__media {
+    object-position: 42% 50%;
+  }
+  .title-screen__content {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 12px 24px;
+  }
+  .title-screen__logo {
+    font-size: 48px;
+  }
+  .title-screen__sub {
+    padding-top: 8px;
+  }
+  .title-screen__menu {
+    width: min(100%, 360px);
+  }
+  /* 每項收成 44px 高（觸控目標的下限），▶ 跟著對齊 */
+  .title-screen__menu .px-menu__item {
+    padding-block: 6px;
+    line-height: 32px;
+  }
+  .title-screen__menu .px-menu__item[data-active="true"]::before {
+    top: 6px;
+    line-height: 32px;
+  }
+  .title-screen__menu .px-menu__footer {
+    margin-top: 8px;
+  }
+  .title-screen__hint {
+    display: none;
+  }
+  .title-screen__corner {
+    left: auto;
+    right: 16px;
+    bottom: 12px;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+/* 更矮的（例 568×320）：標誌再小一號，訪客數和連結移到右上角，不壓到選單 */
+@media (max-height: 360px) and (orientation: landscape) {
+  .title-screen__logo {
+    font-size: 36px;
+  }
+  .title-screen__corner {
+    top: 12px;
+    bottom: auto;
+  }
 }
 
 /* 外接螢幕上的 Discord 狀態點：緩慢呼吸，表示「在線」 */
@@ -109,16 +1850,329 @@ body {
   image-rendering: pixelated;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* 減少動態：設定裡開啟，或系統設定（沒在設定裡選過時）*/
+.reduce-motion {
+  scroll-behavior: auto;
+}
+.reduce-motion body {
+  transition: none;
+}
+.reduce-motion .discord-dot,
+.reduce-motion .px-menu__item::before {
+  animation: none;
+}
+.reduce-motion .petal-field {
+  display: none;
+}
+/* 手機橫放：寬到 24px 一行放得下（約 710px 寬）、高度也夠（不蓋到她和 ◆）才放大（放在最後，蓋過矮螢幕的 12px）；其他維持 12px 一行 */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 760px) and (min-height: 340px) {
+  .px-explore__hint {
+    font-size: 24px;
   }
-
-  body {
-    transition: none;
+}
+/* 觸控：對話框裡的連結至少 44px 高；頁碼不在中間斷開 */
+@media (hover: none) and (pointer: coarse) {
+  .px-explore__dialog-link,
+  .px-explore__list .px-btn,
+  .px-explore__end {
+    min-height: 44px;
   }
+}
+.px-explore__dialog-more {
+  white-space: nowrap;
+}
+.px-explore__dialog-text {
+  text-wrap: pretty;
+}
 
-  .discord-dot {
-    animation: none;
+/* 小遊戲：觸控裝置的提示不提鍵盤；矮的橫向螢幕把畫布縮到第一屏放得下（比例不變） */
+.game-on-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .game-on-keys {
+    display: none;
+  }
+  .game-on-touch {
+    display: inline;
+  }
+}
+/* 小恐龍畫布 600×200（3:1）：程式寫死 style 寬高，窄螢幕只縮寬會壓扁；高度一律跟著比例走 */
+.game-canvas {
+  height: auto !important;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .game-showcase__hint {
+    display: none;
+  }
+  /* 外框、分數列、畫布同一個寬度，「點畫面開始」才會疊在畫布正中間；
+     高度只扣分數列、說明和間距（約 90px），分數到說明一屏放得下，畫布盡量大（頁籤可以捲出畫面） */
+  .game-frame {
+    width: min(600px, 100%, calc((100svh - 90px) * 3));
+  }
+  .game-score {
+    max-width: min(600px, 100%, calc((100svh - 90px) * 3)) !important;
+  }
+  .game-canvas {
+    width: 100% !important;
+  }
+}
+
+/* 燈城直放平板（例 768×1024、820×1180）：場景 2 倍，上排和第一次的說明用 24px，不要只剩 12px；
+   說明在「再點浮出來的提示」後面換行，一行放得下 */
+@media (orientation: portrait) and (min-width: 640px) and (max-width: 1199px) and (min-height: 900px) {
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn),
+  .px-hud--overlay .px-explore__found,
+  .px-explore__hint,
+  .px-explore__end {
+    font-size: 24px;
+  }
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
+    min-height: 44px;
+  }
+  .px-explore__on-touch .px-explore__hint-break:not(.px-explore__hint-break--soft),
+  .px-explore__on-keys .px-explore__hint-break {
+    display: block;
+    height: 0;
+    overflow: hidden;
+  }
+}
+
+/* 燈城場景 2 倍但寬不到 1200（例平板橫放 1024×768、1180×820）：上排也用 24px，和說明一樣大；按鈕 44px 高 */
+@media (min-width: 640px) and (max-width: 1199px) and (min-height: 640px) {
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn),
+  .px-hud--overlay .px-explore__found {
+    font-size: 24px;
+  }
+  .px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
+    min-height: 44px;
+  }
+}
+
+/* 設定視窗：背景壓暗、四邊都有框，看得出是蓋在頁面上的一層（手機上原本和底色一樣深、只有上下兩條細線） */
+dialog.px-dialog {
+  border: 2px solid var(--win-frame);
+  border-image: none;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.45);
+}
+dialog.px-dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+/* 時光屋面板放不下時：底部從面板底色淡出，加一行「往下還有」（黏在面板捲動區的底邊，捲到底就收起） */
+.pixel-room__more {
+  flex: none;
+  margin: 8px 0 -8px;
+  padding-top: 6px;
+  border-top: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+.pixel-room__more[hidden] {
+  display: none;
+}
+/* 手機橫放這類矮螢幕：面板不蓋到上排（地圖、設定還看得到），剩下的在面板裡捲；
+   上排在矮螢幕約 56 高，面板貼到它下面、內距收小，扣網址列（例 740×310）時內容區也看得到兩三列 */
+@media (max-height: 499px) {
+  .pixel-room__overlay--bottom .pixel-room__panel {
+    max-height: calc(100dvh - 60px);
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .pixel-room__overlay--bottom .pixel-room__panel > :first-child {
+    margin-bottom: 8px;
+  }
+}
+/* 手機直放：三個遊戲頁籤收窄一點排成一列（折成兩列時，點了以後的自動捲動容易把第一列切到上排底下） */
+@media (max-width: 479px) {
+  .game-showcase__tabs .px-btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+/* 時光屋手機橫放：房間放左邊，說明、時間軸和家具按鈕排右邊，第一屏就看得到房間和按鈕
+   （房間大小在 PixelRoom 的 SIDE_MQ 用同一個條件算） */
+@media (max-height: 500px) and (orientation: landscape) {
+  .room-page {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 8px 20px;
+  }
+  .room-gallery,
+  .pixel-room-wrap {
+    display: contents;
+  }
+  .room-page .pixel-room {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  .room-page > p,
+  .room-page nav {
+    grid-column: 2;
+  }
+  .room-page nav[aria-label="房間裡的東西"] {
+    justify-content: flex-start;
+  }
+  /* 按鈕就在房間旁邊，說明也寫了「點家具逛逛」，這行提示省下來讓按鈕留在第一屏 */
+  .room-page nav[aria-label="房間裡的東西"] > p {
+    display: none;
+  }
+}
+/* 再窄一點（例 667 寬）右欄只放得下兩三顆：按鈕改排在房間和說明下面、橫跨兩欄 */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 719px) {
+  .room-page nav[aria-label="房間裡的東西"] {
+    grid-column: 1 / -1;
+  }
+}
+/* ALICe 頁手機橫放：圖放左邊、介紹排在右邊，第一屏就看得到她是誰 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .alice-intro {
+    display: grid;
+    grid-template-columns: 48% 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .alice-intro__portrait {
+    margin-bottom: 0 !important;
+  }
+}
+
+/* 觸控裝置沒有鍵盤：上排和關閉鈕的 Esc、M 不顯示 */
+@media (hover: none) and (pointer: coarse) {
+  .px-hud__key,
+  .px-key {
+    display: none;
+  }
+}
+/* 燈城說明框：名字一列，右邊一顆關閉鈕（按鈕用負邊距，不把這一列撐高） */
+.px-explore__dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.px-explore__dialog-close {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  margin: -10px -10px -10px 0;
+  color: var(--ex-ink, #eee4c8);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.px-explore__dialog-close:hover {
+  color: var(--ex-gold, #ffd890);
+}
+@media (hover: none) and (pointer: coarse) {
+  .px-explore__dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+    margin: -14px -14px -14px 0;
+  }
+}
+/* 場景 2 倍以上時說明框的字放大到 36px，關閉鈕跟著放大 */
+@media (min-width: 1200px) and (min-height: 640px) {
+  .px-explore__dialog-close {
+    min-width: 48px;
+    min-height: 48px;
+    margin: -12px -12px -12px 0;
+    font-size: 24px;
+  }
+}
+/* 貪食蛇、小精靈的觸控方向鍵：手機、平板（觸控）都顯示，滑鼠鍵盤不顯示 */
+.game-dpad {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .game-dpad {
+    display: grid;
+  }
+}
+/* 觸控橫放（手機、平板）：方向鍵放在畫布右邊，畫布和方向鍵同一屏看得到，不用邊玩邊捲 */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .game-board {
+    display: grid;
+    grid-template-columns: auto auto;
+    /* 「點方向鍵移動」放在方向鍵正下方：說的是那組鍵；放畫布下面在很矮的橫放會超出畫面底邊 */
+    grid-template-areas:
+      "top top"
+      "canvas pad"
+      "canvas hint";
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  .game-board__top {
+    grid-area: top;
+  }
+  .game-board__canvas {
+    grid-area: canvas;
+  }
+  .game-board__hint {
+    grid-area: hint;
+    text-align: center;
+  }
+  .game-board .game-dpad {
+    grid-area: pad;
+    align-self: end;
+    margin: 0;
+  }
+  .game-board__hint {
+    align-self: start;
+  }
+  /* 扣掉網址列後很矮（例 740×310）時貪食蛇 320 高的畫布放不下：照比例縮到一屏內 */
+  .game-board__canvas canvas {
+    width: auto !important;
+    max-height: calc(100svh - 12px);
+  }
+}
+/* 手機橫放：說明框內文是 24px，名字也用 24px（原本 12px，標題比內文小一半） */
+@media (max-height: 499px) and (min-height: 340px) and (min-width: 360px) {
+  .px-explore__dialog .px-explore__dialog-name {
+    font-size: 24px;
+  }
+}
+
+/* 網路斷了、恢復了、換頁很久時的一行說明：畫面下方置中，不擋點擊（只有附按鈕的「網路恢復了」可以點） */
+.net-status {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+.net-status__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.5);
+}
+.net-status__box--act {
+  pointer-events: auto;
+}
+.net-status__box .px-btn {
+  min-height: 44px;
+}
+/* 列印：待機畫面、花瓣、網路提示是畫面上的東西，不印（待機畫面蓋著時會把整篇內容擋掉） */
+@media print {
+  .idle-screensaver,
+  .petal-field,
+  .net-status {
+    display: none !important;
   }
 }

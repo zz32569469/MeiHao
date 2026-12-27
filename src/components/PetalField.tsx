@@ -1,6 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "@/lib/motion";
+import { useScreensaverOn } from "@/lib/screensaver";
 
 type Petal = {
   x: number;
@@ -23,13 +26,17 @@ const FRAME_BREAKPOINT = 1280;
 
 export default function PetalField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // 探索畫面整個是遊戲場景：不飄花瓣（顏色、格子都和場景不合，也少一個一直在跑的動畫）
+  const off = /\/explore\/?$/.test(usePathname() ?? "");
+  // 設定裡切減少動態要馬上停或恢復（元件在 layout 裡，換頁不會重掛）；待機畫面蓋滿時也停
+  const reduceMotion = useReducedMotion();
+  const saver = useScreensaverOn();
 
   useEffect(() => {
+    if (off || saver) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let colors: [string, string] = ["#ab8683", "#8c6b68"];
     function readColors() {
@@ -59,7 +66,7 @@ export default function PetalField() {
       const frameMargin = parseFloat(
         getComputedStyle(document.documentElement).getPropertyValue("--frame-margin"),
       ) || 0;
-      const contentEl = document.getElementById("home");
+      const contentEl = document.querySelector("[data-petal-content]");
       const rect = contentEl?.getBoundingClientRect();
       const left = rect ? rect.left : (window.innerWidth - 768) / 2;
       const right = rect ? rect.right : left + 768;
@@ -191,13 +198,14 @@ export default function PetalField() {
       themeObserver.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [off, reduceMotion, saver]);
 
+  if (off) return null;
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50"
+      className="petal-field pointer-events-none fixed inset-0 z-50"
     />
   );
 }

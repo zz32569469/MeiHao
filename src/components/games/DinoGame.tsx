@@ -166,6 +166,13 @@ export default function DinoGame() {
         s.obstacles.forEach((o) => (o.x -= s.speed * dt));
         s.obstacles = s.obstacles.filter((o) => o.x + o.width > 0);
 
+        // 先更新這一幀的分數再判斷撞到：撞到時存進最高分的，和畫面上顯示的是同一個數
+        const newScore = Math.floor(s.distance / 10);
+        if (newScore !== s.score) {
+          s.score = newScore;
+          setScore(newScore);
+        }
+
         for (const o of s.obstacles) {
           const hit =
             PLAYER_X < o.x + o.width &&
@@ -176,13 +183,8 @@ export default function DinoGame() {
             s.over = true;
             setGameOver(true);
             reportScore(s.score);
+            break;
           }
-        }
-
-        const newScore = Math.floor(s.distance / 10);
-        if (newScore !== s.score) {
-          s.score = newScore;
-          setScore(newScore);
         }
       }
 
@@ -212,31 +214,43 @@ export default function DinoGame() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="flex w-full justify-between font-mono text-xs tracking-wide text-muted" style={{ maxWidth: WIDTH }}>
+      <p className="sr-only" role="status">
+        {gameOver ? `GAME OVER，分數 ${score}，最高 ${best}` : started ? "遊戲開始" : ""}
+      </p>
+      <div className="game-score flex w-full justify-between font-mono text-xs tracking-wide text-muted" style={{ maxWidth: WIDTH }}>
         <span>SCORE {score}</span>
         <span>BEST {best}</span>
       </div>
       <div
-        className="relative touch-none"
+        className="game-frame relative touch-none"
         onPointerDown={() => startJump()}
         onPointerUp={() => endJump()}
         onPointerLeave={() => endJump()}
         onPointerCancel={() => endJump()}
       >
-        <canvas ref={canvasRef} className="max-w-full border-2 border-line" />
+        <canvas ref={canvasRef} className="game-canvas max-w-full border-2 border-line" />
         {gameOver && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
             <p className="font-bold text-status">GAME OVER</p>
-            <p className="text-muted">點擊畫面或按空白鍵重新開始</p>
+            <p className="px-2 text-center text-muted">
+              <span className="game-on-keys">點擊畫面或按空白鍵重新開始</span>
+              <span className="game-on-touch">點畫面重新開始</span>
+            </p>
           </div>
         )}
         {!gameOver && !started && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
-            <p className="font-bold text-ink">按空白鍵 / ↑ / 點擊畫面開始</p>
+            <p className="px-2 text-center font-bold text-ink">
+              <span className="game-on-keys">按空白鍵 / ↑ / 點擊畫面開始</span>
+              <span className="game-on-touch">點畫面開始・按久跳高</span>
+            </p>
           </div>
         )}
       </div>
-      <p className="font-mono text-xs text-muted">空白鍵 / ↑ / 點擊畫面：跳躍</p>
+      <p className="text-center text-muted">
+        <span className="game-on-keys">空白鍵 / ↑ / 點擊畫面：跳躍</span>
+        <span className="game-on-touch">點畫面跳，按久跳高</span>
+      </p>
     </div>
   );
 }

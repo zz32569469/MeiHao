@@ -1,0 +1,113 @@
+{
+ "moths": {
+  "id": "moths",
+  "x": 309,
+  "y": 144,
+  "layer": "play",
+  "fps": 6,
+  "frameW": 64,
+  "frameH": 56,
+  "count": 12,
+  "frames": {
+   "day": "sprite-moths.png",
+   "night": "sprite-moths.png"
+  }
+ },
+ "flame": {
+  "id": "flame",
+  "x": 328,
+  "y": 152,
+  "layer": "play",
+  "fps": 6,
+  "frameW": 28,
+  "frameH": 48,
+  "count": 8,
+  "frames": {
+   "day": "sprite-flame-day.png",
+   "night": "sprite-flame-night.png"
+  }
+ },
+ "fogDrift": {
+  "fps": 6,
+  "dx": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   -1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "list": [
+  {
+   "id": "flame",
+   "x": 328,
+   "y": 152,
+   "layer": "play",
+   "fps": 6,
+   "frameW": 28,
+   "frameH": 48,
+   "count": 8,
+   "frames": {
+    "day": "sprite-flame-day.png",
+    "night": "sprite-flame-night.png"
+   }
+  },
+  {
+   "id": "moths",
+   "x": 309,
+   "y": 144,
+   "layer": "play",
+   "fps": 6,
+   "frameW": 64,
+   "frameH": 56,
+   "count": 12,
+   "frames": {
+    "day": "sprite-moths.png",
+    "night": "sprite-moths.png"
+   }
+  }
+ ]
+}

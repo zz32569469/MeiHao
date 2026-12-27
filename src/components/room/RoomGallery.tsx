@@ -10,34 +10,23 @@ export default function RoomGallery() {
   const Scene = active.Scene;
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* 房間時間軸 */}
-      <div className="flex flex-col gap-2">
-        <span className="font-mono text-xs tracking-wide text-muted uppercase">房間時間軸</span>
-        <div className="flex flex-wrap gap-2">
-          {ROOMS.map((room) => {
-            const isActive = room.id === active.id;
-            return (
-              <button
-                key={room.id}
-                type="button"
-                onClick={() => setActiveId(room.id)}
-                aria-pressed={isActive}
-                className={`flex flex-col items-start border-2 px-3 py-1.5 text-left ${
-                  isActive ? "border-accent bg-surface" : "border-line hover:text-ink"
-                }`}
-              >
-                <span className="font-mono text-xs text-muted">{room.period}</span>
-                <span className={`text-sm font-bold ${isActive ? "text-ink" : "text-muted"}`}>
-                  {room.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+    <div className="room-gallery flex flex-col gap-4">
+      {/* 房間時間軸：每搬一次家多一間 */}
+      <nav aria-label="房間時間軸" className="flex flex-wrap items-center gap-2">
+        <span className="text-muted">房間時間軸</span>
+        {ROOMS.map((room) => (
+          <button
+            key={room.id}
+            type="button"
+            className="px-btn"
+            aria-pressed={room.id === active.id}
+            onClick={() => setActiveId(room.id)}
+          >
+            {room.label} <span className="text-muted">{room.period}</span>
+          </button>
+        ))}
+      </nav>
 
-      {/* 目前這間 */}
       <Scene key={active.id} />
     </div>
   );
