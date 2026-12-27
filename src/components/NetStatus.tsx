@@ -94,7 +94,7 @@ export default function NetStatus() {
     <div className="net-status" role="status">
       {shown && (
         <p className={`net-status__box${shown === "back" ? " net-status__box--act" : ""}`}>
-          {shown === "offline" && "網路斷了：連上之前，換頁和還沒看過的圖會載入不了。"}
+          {shown === "offline" && "網路斷了，新的頁面暫時打不開。"}
           {shown === "back" && (
             <>
               網路恢復了。剛才沒載到的圖，重新整理就會出來。
@@ -107,7 +107,7 @@ export default function NetStatus() {
             </>
           )}
           {shown === "pending" && "載入中…"}
-          {shown === "slow" && "還在載入…網路好像比較慢。"}
+          {shown === "slow" && "載入中…網路較慢"}
         </p>
       )}
     </div>

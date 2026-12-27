@@ -233,22 +233,22 @@ export default function DinoGame() {
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
             <p className="font-bold text-status">GAME OVER</p>
             <p className="px-2 text-center text-muted">
-              <span className="game-on-keys">點擊畫面或按空白鍵重新開始</span>
-              <span className="game-on-touch">點畫面重新開始</span>
+              <span className="game-on-keys">空白鍵 重來</span>
+              <span className="game-on-touch">點畫面重來</span>
             </p>
           </div>
         )}
         {!gameOver && !started && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
             <p className="px-2 text-center font-bold text-ink">
-              <span className="game-on-keys">按空白鍵 / ↑ / 點擊畫面開始</span>
-              <span className="game-on-touch">點畫面開始・按久跳高</span>
+              <span className="game-on-keys">空白鍵 開始</span>
+              <span className="game-on-touch">點畫面開始</span>
             </p>
           </div>
         )}
       </div>
       <p className="text-center text-muted">
-        <span className="game-on-keys">空白鍵 / ↑ / 點擊畫面：跳躍</span>
+        <span className="game-on-keys">空白鍵 跳，按久跳高</span>
         <span className="game-on-touch">點畫面跳，按久跳高</span>
       </p>
     </div>

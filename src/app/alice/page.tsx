@@ -39,7 +39,7 @@ export default function AlicePage() {
         </PixelWindow>
 
         <PixelWindow title="她在哪裡">
-          <p>在網站上停著不動兩分鐘，她就會出來趴在桌上打瞌睡；按任意鍵叫醒她。</p>
+          <p>停著不動兩分鐘，她會趴在桌上打瞌睡。按任意鍵叫醒她。</p>
         </PixelWindow>
       </div>
     </GameScreen>

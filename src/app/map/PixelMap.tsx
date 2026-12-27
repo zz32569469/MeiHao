@@ -264,8 +264,8 @@ export default function PixelMap() {
             {SPOTS[current].loc.blurb}
           </p>
           <p className="px-map__keys" aria-hidden="true">
-            <span className="px-explore__on-keys">點地點，或 ← ↑ ↓ → 選、Enter 進入</span>
-            <span className="px-explore__on-touch">點一個地點就過去</span>
+            <span className="px-explore__on-keys">←↑↓→ 選　Enter 進入</span>
+            <span className="px-explore__on-touch">點房子進去</span>
           </p>
         </div>
       )}

@@ -63,6 +63,8 @@ export function startExplore(o: {
   /** walkedSince：走去調查、走到了才打開時，開始走的時間（performance.now）；當下就打開的沒有 */
   onInteract: (t: { kind: "door" | "spot"; id: string }, walkedSince?: number) => void;
   onPad?: (button: "a" | "b" | "select") => void;
+  /** 手把有新的一下（走、按鈕）：提示改用手把的說法 */
+  onPadUse?: () => void;
   /** 回傳 true 時手把不操作燈城（設定這類別的視窗開著） */
   padBlocked?: () => boolean;
   onStep?: (kind: "walk" | "run") => void;

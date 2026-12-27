@@ -32,6 +32,16 @@ function Choice({
 }
 
 // 設定視窗：白天／夜晚、減少動態
+// 燈城的完整操作：動作、鍵盤、觸控、手把（標準配置）
+const KEY_ROWS: [string, string, string, string][] = [
+  ["走", "← →", "點地面", "十字鍵"],
+  ["跑", "Shift", "點遠處", "B"],
+  ["調查、進門", "↑ 或 Enter", "點提示", "A"],
+  ["地圖", "M", "地圖鈕／地名", "Select"],
+  ["去地點", "1～5", "", ""],
+  ["回標題", "Esc", "", ""],
+];
+
 export default function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   /** 打開的時間：點兩下「設定」時，第二下落在視窗外不要當成「點外面關閉」 */
@@ -90,7 +100,31 @@ export default function SettingsDialog({ open, onClose }: { open: boolean; onClo
             { text: "開", pressed: reduce, onClick: () => setReducedMotion(true) },
           ]}
         />
-        <p className="text-muted">減少動態會停下畫面裡會動的東西：花瓣、霧和燈火、進場動畫、背景影片；探索時鏡頭改成一頁一頁換。</p>
+        <p className="text-muted">減少動態：背景停下不動，鏡頭一頁一頁換。</p>
+        {/* 完整的按鍵表放這裡，想看的人自己打開；燈城裡只在用到的那一刻提示一句 */}
+        <details className="settings-keys">
+          <summary>燈城的操作</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">動作</th>
+                <th scope="col">鍵盤</th>
+                <th scope="col">觸控</th>
+                <th scope="col">手把</th>
+              </tr>
+            </thead>
+            <tbody>
+              {KEY_ROWS.map(([act, ...keys]) => (
+                <tr key={act}>
+                  <th scope="row">{act}</th>
+                  {keys.map((k, i) => (
+                    <td key={i}>{k}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
         <div className="flex justify-end">
           <button type="button" className="px-btn" onClick={onClose}>
             關閉

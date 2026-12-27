@@ -38,7 +38,10 @@ const SOUND_KEY = "explore-sound";
 const AREA_KEY = "explore-area-shown";
 /** 場景分段的 id 和地點 slug 不一樣的（地點列用 slug 標「在這裡」） */
 const AREA_SLUG: Record<string, string> = { adventure: "blog" };
-const HINT_KEY = "explore-hint-shown";
+// 操作提示做過一次就不再出現（存在這台瀏覽器）：走、跑
+const TIP_KEY = "explore-tips-done";
+type Tip = "walk" | "run";
+const TOUCH_MQ = "(hover: none) and (pointer: coarse)";
 const POS_KEY = "explore-pos";
 
 /** 不是走門離開（對話框連結、狀態列、上一頁）時記下的位置，回來站回原處 */
@@ -130,7 +133,18 @@ export default function ExploreStage() {
   const [fit, setFit] = useState<Fit | null>(null);
   const [engineW, setEngineW] = useState(0);
   const [engineH, setEngineH] = useState(0);
-  const [hint, setHint] = useState(false);
+  // 操作提示：用到的那一刻才出現一句，做到就收掉
+  const [hint, setHintState] = useState<Tip | null>(null);
+  const hintRef = useRef<Tip | null>(null);
+  const setHint = (t: Tip | null) => {
+    hintRef.current = t;
+    setHintState(t);
+  };
+  const tipsDone = useRef<Set<string> | null>(null);
+  const walkSteps = useRef(0);
+  const runTipShown = useRef(false);
+  // 最近一次用的是手把：提示寫手把的鈕
+  const [padMode, setPadMode] = useState(false);
   const [status, setStatus] = useState<"loading" | "ok" | "fallback">("loading");
   // 載入失敗後按「重試」或網路恢復時加一，重新跑一次載入
   const [attempt, setAttempt] = useState(0);
@@ -440,6 +454,45 @@ export default function ExploreStage() {
     };
   }, []);
   /** 記著「開」的人，回來後第一次按鍵或點畫面時接著響 */
+  // 操作提示：做過的記在這台瀏覽器（存不了就只記這一頁）
+  const tipDone = (t: Tip) => {
+    if (!tipsDone.current) {
+      tipsDone.current = new Set();
+      try {
+        for (const k of (localStorage.getItem(TIP_KEY) ?? "").split(",")) if (k) tipsDone.current.add(k);
+      } catch {}
+    }
+    return tipsDone.current.has(t);
+  };
+  const markTip = (t: Tip) => {
+    if (tipDone(t)) return;
+    tipsDone.current?.add(t);
+    try {
+      localStorage.setItem(TIP_KEY, Array.from(tipsDone.current ?? []).join(","));
+    } catch {}
+  };
+  // 每一步：走了就收掉「走」；走了一段還沒跑過，教「跑」（觸控點遠處自己會跑，不教）
+  const onTipStep = (kind: "walk" | "run") => {
+    markTip("walk");
+    if (kind === "run") {
+      markTip("run");
+      if (hintRef.current) setHint(null);
+      return;
+    }
+    if (hintRef.current === "walk") setHint(null);
+    walkSteps.current += 1;
+    if (walkSteps.current >= 6 && !runTipShown.current && !tipDone("run") && !window.matchMedia(TOUCH_MQ).matches) {
+      runTipShown.current = true;
+      setHint("run");
+      // 不想跑的人不用一直看著：留 8 秒
+      window.setTimeout(() => hintRef.current === "run" && setHint(null), 8000);
+    }
+  };
+  // 引擎只在載入時建一次：每一步經由 ref 叫最新的 onTipStep
+  const tipStepRef = useRef<(kind: "walk" | "run") => void>(() => {});
+  useEffect(() => {
+    tipStepRef.current = onTipStep;
+  });
   const wakeSound = () => {
     const s = soundRef.current;
     if (s && soundOn && !s.on) s.setOn(true);
@@ -515,7 +568,11 @@ export default function ExploreStage() {
             Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"]')).some(
               (el) => !el.closest(".px-explore__dialog"),
             ),
-          onStep: (kind) => soundRef.current?.step(kind),
+          onStep: (kind) => {
+            soundRef.current?.step(kind);
+            tipStepRef.current(kind);
+          },
+          onPadUse: () => setPadMode(true),
           onCamera: (camX) => {
             camRef.current = camX;
             place();
@@ -549,13 +606,8 @@ export default function ExploreStage() {
           e.setPaused(true);
           dialogRef.current?.focus({ preventScroll: true });
         } else stage.focus({ preventScroll: true });
-        // 操作說明：這次造訪第一次進來時浮幾秒（鍵盤和觸控各寫各的）
-        if (!sessionStorage.getItem(HINT_KEY)) {
-          sessionStorage.setItem(HINT_KEY, "1");
-          setHint(true);
-          // 點畫面就收起；不點的話最多留 12 秒
-          window.setTimeout(() => setHint(false), 12000);
-        }
+        // 操作提示：還沒走過就先教走
+        if (!tipDone("walk")) setHint("walk");
         // 地名浮現：場景沒有分段時，第一次進來浮場景的名字（分段的由 onArea 一段一段浮）
         if (!e.areas) showArea("scene", e.name ?? EXPLORE_SCENE.name);
       })
@@ -680,6 +732,7 @@ export default function ExploreStage() {
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     wakeSound();
+    setPadMode(false);
     // 進門的暗場裡不再接按鍵
     if (leavingRef.current) {
       e.preventDefault();
@@ -772,8 +825,7 @@ export default function ExploreStage() {
               downAt.current = performance.now();
               downInDialog.current = !!dialogRef.current?.contains(e.target as Node);
               wakeSound();
-              // 第一次點畫面後，操作說明再留一下就收起
-              window.setTimeout(() => setHint(false), 1500);
+              setPadMode(false);
               // 對話框開著時點畫面任何地方都是翻頁（點在對話框上的由對話框自己處理）
               // 剛打開或剛翻頁的 500ms 內不算：習慣點兩下的人不會一次跳過一頁
               if (dialogStateRef.current && e.button === 0 && downAt.current - pageAt.current > 500 && !dialogRef.current?.contains(e.target as Node)) {
@@ -815,17 +867,16 @@ export default function ExploreStage() {
               ))}
             {atEnd && !dialog && (!focus || (focus.far && seen.includes(focus.id))) && (
               <button type="button" className="px-explore__end" onClick={() => go("/map")}>
-                橋在這裡斷了。
+                橋斷了。
                 <span className="px-explore__on-keys">
-                  其他地點從
+                  開
                   <span className="px-explore__end-link">
                     地圖<span className="px-hud__key">M</span>
                   </span>
-                  前往
                 </span>
                 {/* 手機直放上排沒有地圖鈕，直接說點這裡 */}
                 <span className="px-explore__on-touch">
-                  點這裡打開<span className="px-explore__end-link">地圖</span>
+                  點這裡開<span className="px-explore__end-link">地圖</span>
                 </span>
               </button>
             )}
@@ -933,12 +984,12 @@ export default function ExploreStage() {
                   )}
                   <span id="explore-dialog-page" className="sr-only" aria-live="polite" aria-atomic="true">
                     {`第 ${dialog.page + 1} 頁，共 ${lore.pages.length} 頁。${
-                      lastPage ? (lore.link ? `Tab 可以選「${lore.link.label}」，Enter 或 Esc 關閉。` : "Enter 或 Esc 關閉。") : "Enter 下一頁，Esc 關閉。"
+                      lastPage ? (lore.link ? `Tab 選「${lore.link.label}」，Enter 或 Esc 關閉。` : "Enter 或 Esc 關閉。") : "Enter 下一頁，Esc 關閉。"
                     }`}
                   </span>
                   <span className="px-explore__dialog-more" aria-hidden="true">
                     <span className="px-explore__on-keys">
-                      {lastPage ? (lore.link ? "Enter 關閉　Tab 選連結" : "Enter 關閉") : "點一下或 Enter 繼續"}　
+                      {lastPage ? (lore.link ? "Tab 選連結　Enter 關閉" : "Enter 關閉") : "Enter 繼續"}　
                     </span>
                     <span className="px-explore__on-touch">{lastPage ? "點一下關閉" : "點一下繼續"}　</span>
                     {dialog.page + 1}／{lore.pages.length} {lastPage ? "" : "▼"}
@@ -956,31 +1007,37 @@ export default function ExploreStage() {
             )}
             {hint && (
               <p className={`px-explore__hint${reduced ? " px-explore__hint--still" : ""}`} aria-hidden="true">
-                <span className="px-explore__on-keys">
-                  ←→ 走　Shift 跑　↑ 調查、進門　M 地圖<span className="px-explore__hint-break">　</span>◆ 是還沒看過的東西
-                  <span className="px-explore__hint-line">也能用滑鼠：點東西走過去，再點一下調查</span>
-                </span>
-                <span className="px-explore__on-touch">
-                  點哪裡就走到哪裡<span className="px-explore__hint-break px-explore__hint-break--soft">，</span>再點浮出來的提示
-                  <span className="px-explore__hint-break">，</span>◆ 是還沒看過的東西
-                </span>
+                {padMode ? (
+                  hint === "walk" ? (
+                    <><span className="px-explore__tip-key">十字鍵</span> 走</>
+                  ) : (
+                    <><span className="px-explore__tip-key">B</span> 跑</>
+                  )
+                ) : (
+                  <>
+                    <span className="px-explore__on-keys">
+                      <span className="px-explore__tip-key">{hint === "walk" ? "←→" : "Shift"}</span> {hint === "walk" ? "走" : "跑"}
+                    </span>
+                    <span className="px-explore__on-touch">點地面走過去</span>
+                  </>
+                )}
               </p>
             )}
             {leaving && <div className="px-explore__fade" aria-hidden="true" />}
             {status === "loading" && (
               <p className="px-explore__loading">
-                {slowLoad ? "還在載入…網路好像比較慢，也可以先用上排的地圖。" : "載入中…"}
+                {slowLoad ? "載入中…網路較慢，先開地圖也行" : "載入中…"}
               </p>
             )}
           </div>
         )}
         {status === "fallback" && (
           <p className="px-explore__fallback">
-            {EXPLORE_SCENE.name}的畫面載入不了（可能是網路斷了，連上後會自己重試）。
+            {EXPLORE_SCENE.name}載入不了，連上網路會自動重試。
             <span className="px-explore__fallback-wide">
-              改用<Link href="/map">地圖</Link>，五個地方都一步就到。
+              先用<Link href="/map">地圖</Link>。
             </span>
-            <span className="px-explore__fallback-tall">改用下面的地點按鈕，五個地方都一步就到。</span>
+            <span className="px-explore__fallback-tall">先用下面的地點。</span>
             <button type="button" className="px-btn px-explore__retry" onClick={retry}>
               重試
             </button>

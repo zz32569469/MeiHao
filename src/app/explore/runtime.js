@@ -207,6 +207,7 @@ async function loadHero(o, later) {
  *   onFocus: (t: { kind: "door" | "spot", id: string, x: number, y: number, far?: boolean } | null) => void,
  *   onInteract: (t: { kind: "door" | "spot", id: string }, walkedSince?: number) => void,
  *   onPad?: (button: "a" | "b" | "select") => void,
+ *   onPadUse?: () => void,
  *   padBlocked?: () => boolean,
  *   onStep?: (kind: "walk" | "run") => void,
  *   onCamera?: (camX: number) => void,
@@ -520,7 +521,7 @@ export async function startExplore(o) {
 
   // 手把上一格的按鍵；null＝還沒讀過（剛載入、手把剛接上、剛從待機醒來）：第一格只記下狀態，
   // 一直按著或卡住的鍵要放開再按才算一次（不然 Select 卡住時一進燈城就被帶去地圖）
-  /** @type {{ a: boolean, b: boolean, select: boolean } | null} */
+  /** @type {{ x: number, a: boolean, b: boolean, select: boolean } | null} */
   let padPrev = null;
 
   const update = (dt) => {
@@ -532,6 +533,7 @@ export async function startExplore(o) {
     if (pad && ax === 0) ax = pad.x;
     let running = keys.has("ShiftLeft") || keys.has("ShiftRight") || !!pad?.run;
     if (pad && padPrev) {
+      if ((pad.x && !padPrev.x) || (pad.a && !padPrev.a) || (pad.b && !padPrev.b) || (pad.select && !padPrev.select)) o.onPadUse?.();
       for (const b of /** @type {const} */ (["a", "b", "select"])) {
         if (pad[b] && !padPrev[b]) {
           if (b === "a" && !paused) wantInteract = true;
@@ -539,7 +541,7 @@ export async function startExplore(o) {
         }
       }
     }
-    padPrev = rawPad ? { a: rawPad.a, b: rawPad.b, select: rawPad.select } : null;
+    padPrev = rawPad ? { x: rawPad.x, a: rawPad.a, b: rawPad.b, select: rawPad.select } : null;
     if (paused) {
       ax = 0;
       hero.target = null;

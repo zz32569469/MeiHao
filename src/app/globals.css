@@ -793,14 +793,6 @@ html:not(.dark) .px-map__img {
 .px-explore__prompt-key {
   color: var(--ex-gold);
 }
-/* 窄的畫面：鍵盤說明也分行，不超出畫面（只分鍵盤那段；觸控的另外排） */
-@media (max-width: 719px) {
-  .px-explore__on-keys .px-explore__hint-break {
-    display: block;
-    height: 0;
-    overflow: hidden;
-  }
-}
 /* 鍵盤、滑鼠和觸控各顯示自己的說法 */
 .px-explore__on-touch {
   display: none;
@@ -1144,26 +1136,21 @@ html:not(.dark) .px-map__img {
   line-height: 1.5;
   white-space: normal;
   pointer-events: none;
-  animation: px-explore-hint 12s ease-in-out both;
-}
-.px-explore__hint-line {
-  display: block;
-  text-align: center;
+  animation: px-explore-tip-in 0.5s ease-out both;
 }
 .px-explore__hint--still {
-  animation: px-explore-area-still 12s steps(1) both;
+  animation: none;
 }
-/* 和畫面上留 12 秒對齊：前半秒淡入，最後一秒多淡出 */
-@keyframes px-explore-hint {
-  0%,
-  4% {
-    opacity: 0;
-  }
-  8%,
-  90% {
-    opacity: 1;
-  }
-  100% {
+/* 提示裡的按鍵：細框圈起來，一眼看出是要按的鍵 */
+.px-explore__tip-key {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--ex-gold-dim);
+  color: var(--ex-gold);
+  line-height: 1.4;
+}
+@keyframes px-explore-tip-in {
+  from {
     opacity: 0;
   }
 }
@@ -1247,26 +1234,16 @@ html:not(.dark) .px-map__img {
     .px-explore__turn {
       display: none !important;
     }
-    /* 矮的畫面她的腳離畫面下緣很近：第一次的說明縮成 12px 兩行，貼在畫面下緣、她的腳下 */
+    /* 矮的畫面她的腳離畫面下緣很近：操作提示縮成 12px，貼在畫面下緣、她的腳下 */
     .px-explore__hint {
-      top: calc(var(--ex-stage-h, 100dvh) - 48px);
+      top: calc(var(--ex-stage-h, 100dvh) - 32px);
       bottom: auto;
       font-size: 12px;
-    }
-    .px-explore__hint .px-explore__hint-break--soft {
-      display: inline;
-      height: auto;
     }
     /* 盡頭訊息也縮成一行，不和斷口外小燈塔的提示疊在一起 */
     .px-explore__end {
       font-size: 12px;
     }
-  }
-  /* 觸控說明分兩行：一行一個動作 */
-  .px-explore__hint-break {
-    display: block;
-    height: 0;
-    overflow: hidden;
   }
   .px-explore__turn {
     display: block;
@@ -1930,12 +1907,6 @@ html:not(.dark) .title-screen__media {
   .px-hud--overlay .px-btn:not(.px-dialog .px-btn) {
     min-height: 44px;
   }
-  .px-explore__on-touch .px-explore__hint-break:not(.px-explore__hint-break--soft),
-  .px-explore__on-keys .px-explore__hint-break {
-    display: block;
-    height: 0;
-    overflow: hidden;
-  }
 }
 
 /* 燈城場景 2 倍但寬不到 1200（例平板橫放 1024×768、1180×820）：上排也用 24px，和說明一樣大；按鈕 44px 高 */
@@ -1984,6 +1955,39 @@ dialog.px-dialog::backdrop {
   .pixel-room__overlay--bottom .pixel-room__panel > :first-child {
     margin-bottom: 8px;
   }
+}
+/* 設定裡的燈城操作表 */
+.settings-keys summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 看得出能展開：▶ 收著、▼ 打開 */
+.settings-keys summary::before {
+  content: "▶";
+  font-size: 12px;
+  color: var(--accent, currentColor);
+}
+.settings-keys[open] summary::before {
+  content: "▼";
+}
+.settings-keys table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+.settings-keys th,
+.settings-keys td {
+  padding: 4px 6px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.settings-keys thead th {
+  color: var(--muted);
+  font-weight: normal;
 }
 /* 手機直放：三個遊戲頁籤收窄一點排成一列（折成兩列時，點了以後的自動捲動容易把第一列切到上排底下） */
 @media (max-width: 479px) {

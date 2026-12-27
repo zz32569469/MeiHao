@@ -266,7 +266,7 @@ export default function PixelRoom() {
 
       <nav ref={navRef} aria-label="房間裡的東西" className="flex flex-wrap justify-center gap-2">
         <p className="w-full text-center text-muted" aria-hidden="true">
-          點家具，或用下面的按鈕打開
+          點家具看看
         </p>
         {HOTSPOT_ORDER.map((id) => (
           <button

@@ -14,7 +14,12 @@ export default function RoomGallery() {
       {/* 房間時間軸：每搬一次家多一間 */}
       <nav aria-label="房間時間軸" className="flex flex-wrap items-center gap-2">
         <span className="text-muted">房間時間軸</span>
-        {ROOMS.map((room) => (
+        {/* 只有一間時不做成按鈕（按了也不會換，會被當成壞掉） */}
+        {ROOMS.length === 1 ? (
+          <span>
+            {active.label} <span className="text-muted">{active.period}</span>
+          </span>
+        ) : ROOMS.map((room) => (
           <button
             key={room.id}
             type="button"

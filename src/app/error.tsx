@@ -10,7 +10,7 @@ export default function PageError() {
     <GameScreen title="載入失敗">
       <PixelWindow title="這一頁沒載完整" className="mx-auto max-w-xl">
         <div className="flex flex-col gap-5">
-          <p className="text-muted">可能是網路斷了，或網站剛好在更新。連上網路後重新整理一次就好。</p>
+          <p className="text-muted">連上網路後重新整理。</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="px-btn px-btn--primary" onClick={() => location.reload()}>
               重新整理

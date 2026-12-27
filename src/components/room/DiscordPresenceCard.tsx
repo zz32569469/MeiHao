@@ -43,7 +43,7 @@ export default function DiscordPresenceCard() {
               {p.detail && <span> · {p.detail}</span>}
             </span>
           ) : (
-            <span className="text-sm text-muted">目前沒有在玩遊戲</span>
+            <span className="text-sm text-muted">沒在玩遊戲</span>
           )}
         </div>
       </div>

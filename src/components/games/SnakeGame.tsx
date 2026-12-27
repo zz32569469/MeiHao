@@ -211,14 +211,14 @@ export default function SnakeGame() {
         {!gameOver && !started && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-bg/80 font-mono text-sm">
             <p className="font-bold text-ink">
-              <span className="game-on-keys">按方向鍵開始</span>
+              <span className="game-on-keys">方向鍵 開始</span>
               <span className="game-on-touch">點方向鍵開始</span>
             </p>
           </div>
         )}
       </div>
       <p className="game-board__hint text-muted">
-        <span className="game-on-keys">方向鍵 / WASD：移動</span>
+        <span className="game-on-keys">方向鍵 移動</span>
         <span className="game-on-touch">點方向鍵移動</span>
       </p>
       <TouchDpad onDirection={setDirection} />
