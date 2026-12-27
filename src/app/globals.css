@@ -59,6 +59,28 @@
   color-scheme: dark;
 }
 
+/* 白天的灰藍石色：取自燈城白天的霧與石牆（字、燈火仍是骨白與暖金）。先套在時光屋、作品集 */
+:root:not(.dark):has(.theme-dusk) {
+  --bg: #2a3542;
+  --surface: #36414f;
+  --ink: #ece7da;
+  --muted: #b6bfc7;
+  --line: #4d5967;
+  --accent: #dbb468;
+  --accent-strong: #ecca85;
+  --accent-dim: #6d5a36;
+  --status: #ec9a84;
+  --on-accent: #14120e;
+  --blossom: #c4aba8;
+  --blossom-dim: #8f7a77;
+  --win-outline: #000;
+  --win-frame: #76828c;
+  --win-bg: #313c4a;
+  --win-groove: #19202a;
+  --title: #efe4c8;
+  --cursor: #ecca85;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -143,6 +165,11 @@ img {
   border-image: linear-gradient(90deg, var(--win-frame), rgb(143 118 70 / 0.35) 55%, rgb(143 118 70 / 0)) 1;
   padding: 24px;
 }
+/* 白天灰藍：卡片比底色亮一點，框線換冷灰（夜晚照舊暗一層、暖棕框） */
+:root:not(.dark):has(.theme-dusk) .px-window {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
+  border-image: linear-gradient(90deg, var(--win-frame), rgb(118 130 140 / 0.35) 55%, rgb(118 130 140 / 0)) 1;
+}
 /* 文章裡的外部連結：金色加底線，後面一個 ↗ */
 .post-link {
   color: var(--accent-strong);
@@ -188,6 +215,9 @@ img {
   width: 80px;
   height: 120px;
   border: 2px solid var(--accent-dim);
+}
+:root:not(.dark):has(.theme-dusk) .works-card__lamp {
+  border-color: var(--win-frame);
 }
 .works-card__lamp img {
   display: block;
