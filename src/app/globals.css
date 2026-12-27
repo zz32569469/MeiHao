@@ -1118,6 +1118,10 @@ html:not(.dark) .px-map__img {
   color: var(--ex-ink);
   font-size: 12px;
 }
+/* 地圖鈕只在手機直放時排進來（其他時候上排就有） */
+.px-explore__list-map {
+  display: none;
+}
 .px-explore__list [aria-current="location"] {
   border-color: var(--ex-gold);
   color: var(--ex-gold);
@@ -1187,6 +1191,9 @@ html:not(.dark) .px-map__img {
     padding: 12px;
     clip-path: none;
     opacity: 1;
+  }
+  .px-explore__list .px-explore__list-map {
+    display: list-item;
   }
   .px-explore__list > * {
     width: 100%;

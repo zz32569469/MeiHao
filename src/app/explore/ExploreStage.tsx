@@ -1018,7 +1018,7 @@ export default function ExploreStage() {
                     <span className="px-explore__on-keys">
                       <span className="px-explore__tip-key">{hint === "walk" ? "←→" : "Shift"}</span> {hint === "walk" ? "走" : "跑"}
                     </span>
-                    <span className="px-explore__on-touch">點地面走過去</span>
+                    <span className="px-explore__on-touch">點或按住地面走</span>
                   </>
                 )}
               </p>
@@ -1087,6 +1087,12 @@ export default function ExploreStage() {
                 </Link>
               </li>
             ))}
+            {/* 手機直放上排沒有地圖鈕：放在地點後面 */}
+            <li className="px-explore__list-map">
+              <Link href="/map" className="px-btn">
+                地圖
+              </Link>
+            </li>
           </ul>
           {/* 接在按鈕下面排（按鈕折成幾排都不會疊上去）；放不下時落到畫面外 */}
           <p className="px-explore__turn" aria-hidden="true">

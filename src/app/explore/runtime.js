@@ -32,7 +32,7 @@ const DECEL = 300; // 放開：走路約 0.16 秒停、跑步約 0.4 秒滑停
 const TURN_DECEL = 640; // 反方向：先煞住再轉身
 const RUN_SHEET_AT = 84; // 速度超過這個換跑步的圖
 const TAP_RUN_DIST = 0.35; // 點的地方比畫面寬的這個比例還遠就用跑的
-const FOCUS_PAD = 10; // 門、細節的判定範圍左右各多這麼多
+const FOCUS_PAD = 16; // 門、細節的判定範圍左右各多這麼多（走到旁邊就出現提示，不用貼上去）
 
 // ---- 鏡頭：中間一段不跟（站著看東西時畫面不晃），走出這段才跟；往面向那邊多看一點 -----------------------------
 const CAM_ZONE = 0.16; // 畫面寬的比例：ALICe 在中心左右這麼寬內鏡頭不動
@@ -438,6 +438,10 @@ export async function startExplore(o) {
 
   // ---- 滑鼠、觸控：點一下走過去（遠的用跑的），按住拖著走；點已經在面前的東西就互動 ----
   let pointerId = -1;
+  // 按住地面不放：手指停著也一直往那邊走（鏡頭跟著她走，手指下的位置一直在前面），手機窄畫面不用點很多下
+  let holdX = /** @type {number | null} */ (null);
+  let holdAt = 0;
+  const HOLD_MS = 350; // 一般點一下不到這麼久；超過才算按住
   const toWorld = (clientX) => {
     const r = canvas.getBoundingClientRect();
     return ((clientX - r.left) / r.width) * W + camX;
@@ -494,6 +498,9 @@ export async function startExplore(o) {
     }
     hero.target = hit ? standAt(hit) : wx;
     hero.targetRun = Math.abs(hero.target - hero.x) > W * TAP_RUN_DIST;
+    // 短按：走去點的地方或東西前面；按住不放（不論按在哪）：往手指那邊一直走
+    holdX = e.clientX;
+    holdAt = now;
   };
   const onPointerMove = (e) => {
     if (e.pointerId !== pointerId || paused) return;
@@ -503,10 +510,14 @@ export async function startExplore(o) {
       tapHit = null;
     }
     hero.target = toWorld(e.clientX);
+    if (holdX != null) holdX = e.clientX;
   };
   const onPointerUp = (e) => {
     if (e.pointerId !== pointerId) return;
     pointerId = -1;
+    // 按住走的放開就停（不然會再走到手指最後指著的地方，鏡頭跟著她，那裡一直在前面）
+    if (holdX != null && performance.now() - holdAt > HOLD_MS && !tapHit) hero.target = null;
+    holdX = null;
     const t = tapHit;
     tapHit = null;
     if (t && e.type === "pointerup" && !paused && focus === t.t) tryInteract(t.t);
@@ -542,6 +553,12 @@ export async function startExplore(o) {
       }
     }
     padPrev = rawPad ? { x: rawPad.x, a: rawPad.a, b: rawPad.b, select: rawPad.select } : null;
+    // 按住地面超過一下：每格照手指現在的位置重設目標，走到手指放開
+    if (pointerId >= 0 && holdX != null && !tapHit && !paused && performance.now() - holdAt > HOLD_MS) {
+      hero.target = toWorld(holdX);
+      // 按超過一秒就是要去遠處：改用跑的
+      hero.targetRun = performance.now() - holdAt > 1000 || Math.abs(hero.target - hero.x) > W * TAP_RUN_DIST;
+    }
     if (paused) {
       ax = 0;
       hero.target = null;
