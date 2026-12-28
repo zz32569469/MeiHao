@@ -38,7 +38,7 @@ export default function PetalField() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
-    let colors: [string, string] = ["#ab8683", "#8c6b68"];
+    let colors: [string, string] = ["#c4aba8", "#8f7a77"];
     function readColors() {
       const style = getComputedStyle(document.documentElement);
       colors = [

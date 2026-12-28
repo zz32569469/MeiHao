@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMeta("/works/", "作品集", "MeihAO 做�
 export default function WorksPage() {
   return (
     <GameScreen title="作品集" next="alice">
-      <div className="theme-dusk flex flex-col gap-6">
+      <div className="flex flex-col gap-6">
         {WORKS.map((work) => (
           <PixelWindow key={work.slug} as="article">
             <div className="works-card">

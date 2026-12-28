@@ -10,29 +10,31 @@
   src: url("/MeiHao/fonts/fusion-pixel-subset.woff2") format("woff2");
 }
 
-/* 白天：暮色。整站走暗色調（深底、骨白字、淡金強調），白天比夜晚亮一階、偏暖 */
+/* 白天：灰藍石色，取自燈城白天的霧與石牆；字、燈火仍是骨白與暖金。整站走暗色調，白天比夜晚亮一階 */
 :root {
-  --bg: #1c1a16;
-  --surface: #26231d;
-  --ink: #e9e0cb;
-  --muted: #a89c82;
-  --line: #3d372c;
-  --accent: #c9a45c;
-  --accent-strong: #e0c07a;
-  --accent-dim: #6e5a34;
-  --status: #cc6e55;
+  --bg: #2a3542;
+  --surface: #36414f;
+  --ink: #ece7da;
+  --muted: #b6bfc7;
+  --line: #4d5967;
+  --accent: #dbb468;
+  --accent-strong: #ecca85;
+  --accent-dim: #6d5a36;
+  --status: #ec9a84;
   --on-accent: #14120e;
-  --blossom: #ab8683;
-  --blossom-dim: #8c6b68;
-  /* 像素視窗：外框、內框、底色 */
-  --win-outline: #000;
-  --win-frame: #8f7646;
-  --win-bg: #211e19;
-  --win-groove: #12100d;
+  --blossom: #c4aba8;
+  --blossom-dim: #8f7a77;
+  /* 像素視窗：外框、內框、底色；底紋和框線淡掉那段（白天比底色亮一點、冷灰，夜晚暗一層、暖棕） */
+  --win-outline: #161d26;
+  --win-frame: #76828c;
+  --win-frame-fade: 118 130 140;
+  --win-bg: #313c4a;
+  --win-shade: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
+  --win-groove: #19202a;
   --frame-margin: 0px;
   /* 標題、提示用中性色；金色只留給選中與主要按鈕 */
-  --title: #e6d7b2;
-  --cursor: #e0c07a;
+  --title: #efe4c8;
+  --cursor: #ecca85;
   color-scheme: dark;
 }
 
@@ -52,33 +54,13 @@
   --blossom-dim: #8f716d;
   --win-outline: #000;
   --win-frame: #6e6250;
+  --win-frame-fade: 143 118 70;
   --win-bg: #14120e;
+  --win-shade: linear-gradient(180deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.12));
   --win-groove: #070605;
   --title: #e2d3ae;
   --cursor: #d9b56a;
   color-scheme: dark;
-}
-
-/* 白天的灰藍石色：取自燈城白天的霧與石牆（字、燈火仍是骨白與暖金）。先套在時光屋、作品集 */
-:root:not(.dark):has(.theme-dusk) {
-  --bg: #2a3542;
-  --surface: #36414f;
-  --ink: #ece7da;
-  --muted: #b6bfc7;
-  --line: #4d5967;
-  --accent: #dbb468;
-  --accent-strong: #ecca85;
-  --accent-dim: #6d5a36;
-  --status: #ec9a84;
-  --on-accent: #14120e;
-  --blossom: #c4aba8;
-  --blossom-dim: #8f7a77;
-  --win-outline: #000;
-  --win-frame: #76828c;
-  --win-bg: #313c4a;
-  --win-groove: #19202a;
-  --title: #efe4c8;
-  --cursor: #ecca85;
 }
 
 @theme inline {
@@ -157,18 +139,13 @@ img {
 /* ── 視窗：不圍框。上緣一條往右淡掉的金線、底下一條很淡的線，靠深一點的底色和留白分區 ── */
 .px-window {
   position: relative;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.12));
+  background: var(--win-shade);
   background-color: var(--win-bg);
   color: var(--ink);
   border-top: 2px solid;
   border-bottom: 2px solid;
-  border-image: linear-gradient(90deg, var(--win-frame), rgb(143 118 70 / 0.35) 55%, rgb(143 118 70 / 0)) 1;
+  border-image: linear-gradient(90deg, var(--win-frame), rgb(var(--win-frame-fade) / 0.35) 55%, rgb(var(--win-frame-fade) / 0)) 1;
   padding: 24px;
-}
-/* 白天灰藍：卡片比底色亮一點，框線換冷灰（夜晚照舊暗一層、暖棕框） */
-:root:not(.dark):has(.theme-dusk) .px-window {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
-  border-image: linear-gradient(90deg, var(--win-frame), rgb(118 130 140 / 0.35) 55%, rgb(118 130 140 / 0)) 1;
 }
 /* 文章裡的外部連結：金色加底線，後面一個 ↗ */
 .post-link {
@@ -216,7 +193,7 @@ img {
   height: 120px;
   border: 2px solid var(--accent-dim);
 }
-:root:not(.dark):has(.theme-dusk) .works-card__lamp {
+:root:not(.dark) .works-card__lamp {
   border-color: var(--win-frame);
 }
 .works-card__lamp img {
@@ -308,6 +285,10 @@ html:not(.dark) .works-card__lamp-night {
   color: var(--on-accent);
   box-shadow: inset 0 -4px 0 var(--accent-dim);
 }
+/* 白天底色冷：實心金鈕換成沉一點的黃銅色，不搶過標題 */
+html:not(.dark) .px-btn--primary:not(:hover) {
+  background: #bfa066;
+}
 .px-btn--primary:hover {
   background: var(--accent-strong);
   color: var(--on-accent);
@@ -324,6 +305,19 @@ html:not(.dark) .works-card__lamp-night {
   flex: none;
   /* 透明底：房間直接浮在網頁底色上，腳下一圈很淡的暗影 */
   background: radial-gradient(ellipse 46% 26% at 50% 78%, rgb(0 0 0 / 0.35), transparent 70%);
+}
+/* 白天底色亮，橢圓影會和斜邊對不上：在最底下墊一張同樣的房間圖，影子沿著它的輪廓落
+   （會動的畫布每格重畫，影子放在不動的這層才不用跟著重算）。路徑要帶 basePath */
+html:not(.dark) .pixel-room {
+  background: none;
+}
+html:not(.dark) .pixel-room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/MeiHao/room/day.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgb(14 20 28 / 0.55)) drop-shadow(0 10px 10px rgb(14 20 28 / 0.45));
 }
 .pixel-room__layer {
   position: absolute;
@@ -630,6 +624,9 @@ html:not(.dark) .px-map__img {
   .px-map__keys {
     font-size: 24px;
   }
+}
+html:not(.dark) .px-map__keys {
+  color: var(--muted);
 }
 .px-map__hint-name {
   margin-right: 0.75em;
@@ -1330,6 +1327,10 @@ html:not(.dark) .px-map__img {
 .px-portrait {
   border: 4px solid var(--win-outline);
   box-shadow: 0 0 0 4px var(--win-frame);
+}
+/* 白天：影片是夜景，亮灰框會把它切得很硬，框換成暗石色、外面一圈柔影 */
+html:not(.dark) .px-portrait {
+  box-shadow: 0 0 0 4px #46525f, 0 8px 24px 4px rgb(12 18 26 / 0.45);
 }
 
 /* ── 地點頁上方狀態列 ─────────────────────── */

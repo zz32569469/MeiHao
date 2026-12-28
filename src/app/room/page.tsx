@@ -8,7 +8,7 @@ export const metadata: Metadata = pageMeta("/room/", "時光屋", "MeihAO 住過
 export default function RoomPage() {
   return (
     <GameScreen title="時光屋" next="works">
-      <div className="room-page theme-dusk flex flex-col gap-4 sm:gap-6">
+      <div className="room-page flex flex-col gap-4 sm:gap-6">
         <p className="text-muted text-balance">我住過的房間，和當時的自己。每搬一次家，就在這裡留下一間。</p>
         <RoomGallery />
       </div>
