@@ -1,6 +1,9 @@
 // 冒險日誌的文章。草稿由 Claude 寫、我再改；draft: true 的文章不會出現在網站上。
 // 版面規則：一段兩三句就換段、手機一行約 13 個字，所以段落寫短；小標題用來分段落。
-export type PostSection = { heading?: string; paragraphs: string[] };
+// 段落裡寫 [文字](https://…) 會變成連結（另開分頁）。
+// 段落後面可以放一張圖：src 是 public 底下的路徑（例 /blog/xxx.png），alt 給看不到圖的人，caption 是圖下面的一行字
+export type PostImage = { src: string; alt: string; caption?: string; width: number; height: number };
+export type PostSection = { heading?: string; paragraphs: string[]; image?: PostImage };
 export type Post = {
   slug: string;
   title: string;
@@ -11,6 +14,54 @@ export type Post = {
 };
 
 export const POSTS: Post[] = [
+  {
+    slug: "ai-prompt-library",
+    title: "介紹一個 AI 畫風提示詞庫",
+    date: "2026-12-28",
+    summary: "@hhxk233 把畫 AI 女孩子用過的提示詞整理成一個庫，一種畫風一頁，附例圖。",
+    sections: [
+      {
+        heading: "這是什麼",
+        paragraphs: [
+          "在 X 上看到 [@hhxk233 的一篇貼文](https://x.com/hhxk233/status/2137187998001504460)，教怎麼用 AI 畫簡筆畫頭像。",
+          "作者把九個 AI 畫成女孩子，這些圖用過的提示詞都整理在一個 GitHub 庫：[My-Life-With-AIs-Library](https://github.com/hhxk233/My-Life-With-AIs-Library)。",
+          "一種畫風一頁，放一張例圖和當時真的用過的提示詞。目前有 32 種，還在陸續增加。",
+        ],
+      },
+      {
+        heading: "兩張圖各管一件事",
+        paragraphs: [
+          "畫的時候給 AI 兩張參考圖。",
+          "第一張是自己的角色，只管她長什麼樣子。第二張是那種畫風的例圖，只管怎麼畫、畫面留多少白。",
+          "提示詞裡也照這樣寫明：第一張只看長相，第二張只看畫法。",
+        ],
+      },
+      {
+        heading: "只改三處",
+        paragraphs: [
+          "提示詞是英文的，大部分照用就好。",
+          "換成自己的角色時，只改三個地方：名字、顏色，還有表情和小裝飾。",
+          "提示詞全文和例圖在[簡筆畫頭像那一頁](https://github.com/hhxk233/My-Life-With-AIs-Library/blob/main/prompts/08_doodle_avatars.md)。",
+        ],
+      },
+      {
+        heading: "庫裡還有什麼",
+        paragraphs: [
+          "讓頭像動起來的循環動圖：影片的第一格和最後一格放同一張圖，播完會回到原本的姿勢，所以能一直循環。",
+          "還有住在桌上的小人短片，和畫四格漫畫的流程。",
+          "另一份流程從一張喜歡的圖開始：先整理要學和不要學的地方，畫一張樣張，通過了才畫整套，最後逐張檢查。",
+        ],
+      },
+      {
+        heading: "出處",
+        paragraphs: [
+          "例圖是用 GPT 內建的畫圖功能做的，提示詞由 Claude 和 GPT 一起寫。",
+          "作者說提示詞文字可以隨便用，圖片可以當參考，轉載要註明 @hhxk233。",
+          "畫風最早來自作者在網路上看到的圖，原圖不在庫裡；角色形象參考了 genderswapai.com 的設定。",
+        ],
+      },
+    ],
+  },
   {
     slug: "pixel-redesign",
     title: "把個人網站改成一款像素遊戲",

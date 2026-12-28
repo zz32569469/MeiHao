@@ -143,6 +143,31 @@ img {
   border-image: linear-gradient(90deg, var(--win-frame), rgb(143 118 70 / 0.35) 55%, rgb(143 118 70 / 0)) 1;
   padding: 24px;
 }
+/* 文章裡的外部連結：金色加底線，後面一個 ↗ */
+.post-link {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+/* 文章配圖：不超過內文寬，下面一行圖說 */
+.post-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.post-figure img {
+  max-width: min(100%, 360px);
+  height: auto;
+}
+.post-figure figcaption {
+  text-align: center;
+}
+.post-link:hover,
+.post-link:focus-visible {
+  color: var(--ink);
+}
 .px-window__title {
   margin-bottom: 16px;
   color: var(--title);
