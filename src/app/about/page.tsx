@@ -68,7 +68,9 @@ export default function AboutPage() {
 
         <PixelWindow title="聯絡">
           <p className="mb-2">想聊聊作品或合作，可以從這裡找到我。</p>
-          <SiteLinks />
+          <div className="px-contact">
+            <SiteLinks />
+          </div>
         </PixelWindow>
       </div>
     </GameScreen>

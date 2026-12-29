@@ -556,7 +556,7 @@ html:not(.dark) .px-map__img {
   border-top: 4px solid var(--line);
 }
 /* 手機橫放這類矮又夠寬的螢幕：清單放到地圖右邊，第一屏就看得到 */
-@media (max-height: 499px) and (min-width: 600px) {
+@media (max-height: 499px) and (min-width: 560px) {
   .px-map {
     flex-direction: row;
     align-items: flex-start;
@@ -1076,7 +1076,9 @@ html:not(.dark) .px-map__keys {
 }
 .px-explore__found {
   align-self: center;
-  padding: 0 8px;
+  padding: 3px 8px;
+  /* 沒有框線（不是按鈕），只墊和按鈕一樣的深底，壓在屋瓦、拱石上也讀得清楚 */
+  background: rgb(6 10 19 / 0.7);
   color: var(--ex-gold, #d9b56a);
   font-size: 12px;
   line-height: 1.5;
@@ -2234,6 +2236,116 @@ dialog.px-dialog::backdrop {
 }
 .net-status__box .px-btn {
   min-height: 44px;
+}
+/* 關於我的聯絡連結：這裡是正文的主要連結，用亮一階的金（頁尾那兩個維持原色） */
+.px-contact li > a,
+.px-contact li > button {
+  color: var(--accent-strong);
+}
+.px-contact li > a:hover,
+.px-contact li > button:hover {
+  color: var(--ink);
+}
+
+/* ── 很窄的手機（寬不到 360，例 305～320）：只收邊距和按鈕內距，字級不變（作品卡標題除外） */
+@media (max-width: 359px) {
+  /* 上排三顆按鈕排成一列，不折到第二列 */
+  .px-hud:not(.px-hud--overlay) {
+    gap: 4px;
+    padding-inline: 4px;
+    margin-bottom: 12px;
+  }
+  .px-hud:not(.px-hud--overlay) .px-btn {
+    padding-inline: 6px;
+  }
+  .px-hud:not(.px-hud--overlay) .px-hud__right {
+    gap: 4px;
+  }
+  /* 長的文章標題放不下就換兩行，不截斷 */
+  .px-hud__title {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  /* 只有地點頁的內容欄（帶 px-4 的那個），首頁和燈城的畫面不動 */
+  main[data-petal-content].px-4 {
+    padding-inline: 12px;
+  }
+  .px-window:not(.title-screen__menu) {
+    padding: 12px;
+  }
+  /* 大標題折行時每行差不多長，不會最後一行只剩一個字 */
+  .px-window__title--lg {
+    text-wrap: balance;
+  }
+  /* 作品卡：標題縮一級，不超出外框；三顆按鈕排一列 */
+  .works-card .px-window__title--lg {
+    font-size: 24px;
+  }
+  .works-card .px-btn {
+    padding-inline: 8px;
+  }
+  .works-card .px-btn + .px-btn {
+    margin-left: -4px;
+  }
+  /* 設定視窗收緊，「關閉」不用捲就按得到 */
+  .px-window.px-dialog {
+    max-height: calc(100dvh - 16px);
+    padding: 12px 16px;
+  }
+  .px-dialog .px-window__title {
+    margin-bottom: 8px;
+  }
+  .px-dialog > .flex-col {
+    gap: 12px;
+  }
+  .px-dialog .text-muted {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+/* 又窄又矮（例 320×568）：首頁說明改小字，一屏放得下，也不和下面的訪客數疊在一起；地圖五個地點都在第一屏 */
+@media (max-width: 359px) and (max-height: 620px) {
+  .title-screen__content {
+    padding: 20px 16px 128px;
+  }
+  .title-screen__menu .px-menu__footer {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+@media (max-width: 359px) and (max-height: 620px), (max-height: 339px) and (min-width: 560px) {
+  .px-map__list {
+    padding-top: 0;
+  }
+  .px-map__list .px-menu {
+    gap: 0;
+  }
+  .px-map__list .px-menu__item {
+    padding-block: 0;
+    line-height: 40px;
+  }
+  .px-map__list .px-menu__item[data-active="true"]::before {
+    top: 0;
+  }
+}
+/* 很矮的橫放（高 305～339，例 568×320） */
+@media (max-height: 339px) and (orientation: landscape) {
+  /* 首頁：說明改小字，三個選項和說明一屏看得到 */
+  .title-screen__menu .px-menu__footer {
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+@media (max-height: 339px) and (max-width: 719px) {
+  /* 燈城：第一次走進一區的地名放到左邊，不和畫面中間的調查提示疊在一起 */
+  .px-explore__area {
+    justify-items: start;
+  }
+  .px-explore__area-name {
+    padding-inline: 12px;
+  }
 }
 /* 列印：待機畫面、花瓣、網路提示是畫面上的東西，不印（待機畫面蓋著時會把整篇內容擋掉） */
 @media print {

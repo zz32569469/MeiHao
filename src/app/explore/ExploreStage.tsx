@@ -128,6 +128,8 @@ export default function ExploreStage() {
   const promptSizeRef = useRef<ResizeObserver | null>(null);
   const dialogStateRef = useRef<Dialog | null>(null);
   const leavingRef = useRef(false);
+  /** 進門暗場結束後換頁的計時器：暗場中按了上一頁就取消 */
+  const leaveTimer = useRef(0);
   const noticeAt = useRef(0);
 
   const [fit, setFit] = useState<Fit | null>(null);
@@ -341,7 +343,10 @@ export default function ExploreStage() {
       if (reducedRef.current) router.push(href);
       else {
         setLeaving(true);
-        window.setTimeout(() => router.push(href), 380);
+        leaveTimer.current = window.setTimeout(() => {
+          leaveTimer.current = 0;
+          router.push(href);
+        }, 380);
       }
     },
     [router],
@@ -643,6 +648,28 @@ export default function ExploreStage() {
     window.addEventListener("online", retry);
     return () => window.removeEventListener("online", retry);
   }, [status, retry]);
+  // 進門的暗場還沒結束就按瀏覽器上一頁：照上一頁走，不再進那個地點，進門前記下的東西也收掉
+  useEffect(() => {
+    const cancel = (e?: Event) => {
+      // 按上一頁時，暗場剛結束、換頁還在路上也算；其他情況只在計時器還沒到時收
+      if (!leaveTimer.current && !(e?.type === "popstate" && leavingRef.current)) return;
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = 0;
+      leavingRef.current = false;
+      byDoorRef.current = false;
+      sessionStorage.removeItem(ARRIVE_KEY);
+      sessionStorage.removeItem(HUD_BACK_KEY);
+      setLeaving(false);
+      if (!dialogStateRef.current) engineRef.current?.setPaused(false);
+    };
+    window.addEventListener("popstate", cancel);
+    window.addEventListener("pagehide", cancel);
+    return () => {
+      window.removeEventListener("popstate", cancel);
+      window.removeEventListener("pagehide", cancel);
+      cancel();
+    };
+  }, []);
   // 斷網時進門會整頁換頁失敗；按上一頁從瀏覽器快取還原時，暗場和暫停還留著，要清掉才能再走
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => {
