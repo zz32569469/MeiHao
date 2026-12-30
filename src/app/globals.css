@@ -2355,3 +2355,110 @@ dialog.px-dialog::backdrop {
     display: none !important;
   }
 }
+
+/* ── 地圖頁的 3D 工作室 ────────────────────── */
+/* 一屏放完：房間吃滿狀態列以下的高度，地點按鈕疊在房間左下的空角；直向時排在房間下面 */
+.px-studio {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 420px;
+  overflow: hidden;
+}
+.px-studio .px-hud {
+  position: relative;
+  margin-bottom: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.px-studio__main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.px-studio__box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.px-studio__canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  opacity: 0;
+}
+.px-studio__box[data-live] .px-studio__canvas {
+  opacity: 1;
+}
+.px-studio__name {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 24px;
+  pointer-events: none;
+}
+.px-studio__nav {
+  padding: 8px 16px 16px;
+}
+.px-studio__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.px-studio__hint {
+  margin-bottom: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+/* 寬螢幕、手機橫放：狀態列和按鈕疊在房間四周的空角，房間用滿整個高度 */
+@media (min-width: 1200px), (min-width: 640px) and (max-height: 499px) {
+  .px-studio .px-hud {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .px-studio .px-hud .px-btn,
+  .px-studio .px-hud .px-dialog {
+    pointer-events: auto;
+  }
+  .px-studio .px-hud__title {
+    visibility: hidden;
+  }
+  .px-studio__nav {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(400px, 34vw);
+  }
+  .px-studio__nav ul {
+    justify-content: flex-start;
+  }
+  .px-studio__hint {
+    text-align: left;
+  }
+}
+@media (min-width: 640px) and (max-height: 499px) {
+  .px-studio {
+    min-height: 345px;
+  }
+  .px-studio__nav {
+    width: auto;
+    padding: 0 0 8px 12px;
+  }
+  .px-studio__nav ul {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .px-studio__hint {
+    display: none;
+  }
+}
