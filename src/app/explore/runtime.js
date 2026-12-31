@@ -13,6 +13,8 @@
 //   shadow：ALICe 腳下的接地影，{ rings: [{ rx, ry, mul }], dy } 或依動作 { walk: {…}, run: {…}, idle: {…} }。
 //   ALICe 融進場景的主題版精靈表（像素離線算好，強度「中」）：alice/<動作>-<方向>-day.png、-night.png。
 
+import { CAST, CHEER, SLASH, YAWN } from "@/lib/alice-moves";
+
 export const VIEW_H = 360;
 /** 畫面比 360 高時（桌機鋪滿視窗），上下最多各延伸 (MAX_H-360)/2：天空往上、最下面一排往下拉長 */
 export const MAX_H = 432;
@@ -45,6 +47,19 @@ const SHEETS = {
   run: { file: "run", w: 96, n: 8, fps: 8, speed: RUN_SPEED, steps: [0, 4], order: [0, 1, 2, 3, 4, 5, 6, 7] },
   idle: { file: "breath", w: 58, n: 4, fps: 6, speed: 0, steps: [], order: [0, 0, 0, 0, 0, 0, 1, 3, 2, 2, 3, 1] },
 };
+
+// ---- 站著做的動作（播放序、對齊、光和 ALICe 頁共用 alice-moves.ts；本體用燈城的日夜配色） ----------------------
+// ax 是兩腳中間那一欄，左右兩張不一樣。只有朝右圖的動作，做的時候就朝右。
+const ACTS = {
+  yawn: { move: YAWN, file: "yawn", ax: { r: 31, l: 30 } },
+  cheer: { move: CHEER, file: "cheer", ax: { r: 47, l: 49 } },
+  slash: { move: SLASH, file: "slash", ax: { r: 87 } },
+  cast: { move: CAST, file: "cast", ax: { r: 80 } },
+};
+const YAWN_FIRST = 12; // 站著沒動這麼多秒，打一次哈欠
+const YAWN_AGAIN = 26; // 之後每隔這麼多秒再一次
+const YAWN_IN = 9; // 哈欠接在呼吸播放序的這一拍（吸完氣），打完接回下一拍
+const HERO_BOX = 192; // 畫她用的暫存畫布：放得下最寬的動作（揮擊 190×170）
 
 /** 接地影的預設（像素交件：兩圈相疊，中心在腳底往下 1 格，三種動作同一組） */
 const SHADOW = { rings: [{ rx: 22, ry: 2.5, mul: 0.78 }, { rx: 13, ry: 1.6, mul: 0.82 }], dy: 1 };
@@ -201,6 +216,26 @@ async function loadHero(o, later) {
   return sprites;
 }
 
+/** 站著做的動作：場景出來之後才載（排在 later 最後面）。沒載到的動作就不做，不影響走動 */
+function loadActs(o, later) {
+  const acts = {};
+  const base = `${o.base}/explore/alice`;
+  const jobs = Object.entries(ACTS).map(([name, spec]) => async () => {
+    const [fx, ...sides] = await Promise.all([
+      Promise.all((spec.move.fx ?? []).map((f) => loadImage(`${o.base}/alice/sprites/${f.file}`))),
+      ...Object.keys(spec.ax).map(async (dir) => {
+        const [day, night] = await Promise.all(["day", "night"].map((t) => loadImage(`${base}/${spec.file}-${dir}-${t}.png`)));
+        return [dir, { day, night }];
+      }),
+    ]);
+    acts[name] = { ...spec, fx, sides: Object.fromEntries(sides) };
+  });
+  later.push(async () => {
+    for (const job of jobs) await job().catch(() => {});
+  });
+  return acts;
+}
+
 /**
  * @param {{ canvas: HTMLCanvasElement, keySource: HTMLElement, base: string, viewW: number, night: boolean, reduced: boolean,
  *   startSlug?: string,
@@ -212,6 +247,7 @@ async function loadHero(o, later) {
  *   onStep?: (kind: "walk" | "run") => void,
  *   onCamera?: (camX: number) => void,
  *   onArea?: (area: { id: string, name: string } | null) => void,
+ *   onAct?: (name: string | null) => void,
  *   scene?: string }} o
  */
 export async function startExplore(o) {
@@ -225,6 +261,7 @@ export async function startExplore(o) {
   const widest = Math.min(MAX_W, ...scene.layers.flatMap((l) => [...l.day, ...l.night].map((img) => img.width)));
   const W = Math.max(MIN_W, Math.min(widest, Math.round(o.viewW)));
   const sprites = await heroP;
+  const acts = loadActs(o, later);
 
   const canvas = o.canvas;
   const H = Math.max(MIN_H, Math.min(MAX_H, Math.round(o.viewH || VIEW_H)));
@@ -355,6 +392,27 @@ export async function startExplore(o) {
     // 重建時（視窗高度變了、轉向）走到一半的接著走
     target: /** @type {number | null} */ (o.startTarget ?? null),
     targetRun: !!o.startRun,
+  };
+
+  /** 正在做的動作；走動、調查、暫停就中斷 */
+  let act = /** @type {{ name: string, side: "r" | "l", t: number, beat: number } | null} */ (null);
+  /** 站著沒動的秒數，和下一次哈欠要等到幾秒 */
+  let still = 0;
+  let yawnAt = YAWN_FIRST;
+  const endAct = () => {
+    if (!act) return;
+    act = null;
+    o.onAct?.(null);
+  };
+  const startAct = (name) => {
+    const a = acts[name];
+    if (!a || act || reduced || paused || hero.state !== "idle" || Math.abs(hero.v) > 0.5 || hero.target != null) return false;
+    const want = hero.dir > 0 ? "r" : "l";
+    const side = a.sides[want] ? want : "r";
+    hero.dir = side === "r" ? 1 : -1;
+    act = { name, side, t: 0, beat: 0 };
+    o.onAct?.(name);
+    return true;
   };
 
   const clampCam = (x) => Math.max(0, Math.min(maxCam, x));
@@ -583,6 +641,25 @@ export async function startExplore(o) {
       }
     }
 
+    // 站著做的動作：一要走、要調查、開了說明框就收掉，不讓人等
+    if (act) {
+      if (ax !== 0 || hero.target != null || wantInteract || pendingInteract || paused || reduced) endAct();
+      else {
+        act.t += dt;
+        act.beat = Math.floor(act.t * acts[act.name].move.fps);
+        if (act.beat >= acts[act.name].move.order.length) {
+          hero.t = act.name === "yawn" ? (YAWN_IN + 1) / SHEETS.idle.fps : 0;
+          endAct();
+        }
+      }
+    }
+    if (act || paused || ax !== 0 || hero.target != null || wantInteract || hero.v !== 0) {
+      if (!act || act.name !== "yawn") {
+        still = 0;
+        yawnAt = YAWN_FIRST;
+      }
+    } else still += dt;
+
     // 速度：起步、煞車、轉身
     const max = running ? RUN_SPEED : WALK_SPEED;
     if (ax !== 0) {
@@ -613,11 +690,12 @@ export async function startExplore(o) {
     }
     const sheet = SHEETS[hero.state];
     // 動畫照實際速度播：慢下來時腳也跟著慢，不會滑步
-    hero.t += sheet.speed ? dt * Math.max(0.35, speed / sheet.speed) : dt;
+    if (!act) hero.t += sheet.speed ? dt * Math.max(0.35, speed / sheet.speed) : dt;
     const k = Math.floor(hero.t * sheet.fps) % sheet.order.length;
     if (k !== hero.frame) {
       if (sheet.steps.includes(sheet.order[k]) && hero.frame !== -1) o.onStep?.(hero.state === "run" ? "run" : "walk");
       hero.frame = k;
+      if (hero.state === "idle" && k === YAWN_IN && still >= yawnAt && startAct("yawn")) yawnAt = still + YAWN_AGAIN;
     }
 
     // 鏡頭
@@ -772,8 +850,8 @@ export async function startExplore(o) {
   // 夜晚附近沒有燈時，右上的冷月光勾一條冷銀邊。
   const heroCanvas = document.createElement("canvas");
   const rimCanvas = document.createElement("canvas");
-  heroCanvas.width = rimCanvas.width = 128;
-  heroCanvas.height = rimCanvas.height = 128;
+  heroCanvas.width = rimCanvas.width = HERO_BOX;
+  heroCanvas.height = rimCanvas.height = HERO_BOX;
   const hg = /** @type {CanvasRenderingContext2D} */ (heroCanvas.getContext("2d"));
   const rg = /** @type {CanvasRenderingContext2D} */ (rimCanvas.getContext("2d"));
   const MOON = [168, 188, 216];
@@ -822,7 +900,7 @@ export async function startExplore(o) {
       }
     }
     g.restore();
-    hg.clearRect(0, 0, 128, 128);
+    hg.clearRect(0, 0, HERO_BOX, HERO_BOX);
     hg.globalCompositeOperation = "source-over";
     hg.drawImage(img, sx, 0, sw, sh, 0, 0, sw, sh);
     hg.globalCompositeOperation = "source-atop";
@@ -837,7 +915,7 @@ export async function startExplore(o) {
     g.drawImage(heroCanvas, 0, 0, sw, sh, dx, dy, sw, sh);
     if (lit.rim > 0) {
       // 邊緣光：自己不透明、往燈那邊一格是透明的格子
-      rg.clearRect(0, 0, 128, 128);
+      rg.clearRect(0, 0, HERO_BOX, HERO_BOX);
       rg.globalCompositeOperation = "source-over";
       rg.drawImage(img, sx, 0, sw, sh, 0, 0, sw, sh);
       rg.globalCompositeOperation = "source-in";
@@ -863,7 +941,23 @@ export async function startExplore(o) {
     const footX = Math.round(hero.x - Math.round(camX));
     const footY = groundAt(hero.x);
     drawShadow(footX, footY);
-    drawHero(night ? s.night : s.day, s.order[k] * s.w, s.w, s.h, footX - Math.round(s.w / 2), footY - footRow, footX, footY);
+    if (act) {
+      const a = acts[act.name];
+      const m = a.move;
+      const img = a.sides[act.side][night ? "night" : "day"];
+      const left = footX - a.ax[act.side];
+      const top = footY - m.foot;
+      // 光自己會亮，日夜都用同一張，不照場景的燈調色
+      const drawFx = (behind) =>
+        m.fx?.forEach((f, i) => {
+          const n = f.at[act.beat];
+          if (n == null || !!f.behind !== behind) return;
+          g.drawImage(a.fx[i], n * f.w, 0, f.w, f.h, left + f.dx, top + f.dy, f.w, f.h);
+        });
+      drawFx(true);
+      drawHero(img, m.order[act.beat] * m.w, m.w, m.h, left, top, footX, footY);
+      drawFx(false);
+    } else drawHero(night ? s.night : s.day, s.order[k] * s.w, s.w, s.h, footX - Math.round(s.w / 2), footY - footRow, footX, footY);
     for (const l of scene.layers) if (l.front) drawLayer(l);
     g.restore();
     if (shade) {
@@ -943,6 +1037,10 @@ export async function startExplore(o) {
       paused = v;
       if (v) keys.clear();
     },
+    /** 站著做一個動作；正在走、減少動態、圖還沒載到就不做（回傳 false） */
+    act(name) {
+      return startAct(name);
+    },
     /** 提示按鈕被點：照目前面前的東西互動 */
     interact() {
       if (focus && !paused) tryInteract(focus);
@@ -981,6 +1079,7 @@ export async function startExplore(o) {
     },
     destroy() {
       destroyed = true;
+      endAct();
       cancelAnimationFrame(raf);
       o.keySource.removeEventListener("keydown", onKeyDown);
       o.keySource.removeEventListener("keyup", onKeyUp);

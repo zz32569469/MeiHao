@@ -5,6 +5,9 @@ export type ExploreTarget = { kind: "door" | "spot"; id: string; x: number; y: n
 /** 重建前記下的狀態：位置、鏡頭，和走到一半的目標 */
 export type ExploreSnap = { x: number; cam: number; dir?: number; target?: number | null; run?: boolean; pending?: string | null; pendingAt?: number };
 
+/** 站著做的動作 */
+export type ExploreAct = "yawn" | "cheer" | "slash" | "cast";
+
 export type ExploreEngine = {
   /** scene.json 的 name（沒有就是 undefined） */
   name?: string;
@@ -27,6 +30,8 @@ export type ExploreEngine = {
   hasDoor(id: string): boolean;
   setPaused(v: boolean): void;
   sleep(v: boolean): void;
+  /** 站著做一個動作；正在走、減少動態、圖還沒載到就不做（回傳 false） */
+  act(name: ExploreAct): boolean;
   interact(): void;
   interactWith(kind: "spot" | "door", id: string): void;
   tapMark(clientX: number, clientY: number): boolean;
@@ -71,6 +76,8 @@ export function startExplore(o: {
   onCamera?: (camX: number) => void;
   /** 走進 scene.json areas 的某一段時（離開所有段時是 null） */
   onArea?: (area: { id: string; name: string } | null) => void;
+  /** 開始做一個動作、做完或中斷時（null） */
+  onAct?: (name: ExploreAct | null) => void;
   /** 走到（離開）右邊盡頭時 */
   onEnd?: (atEnd: boolean) => void;
   /** public/explore/ 底下的場景資料夾 */

@@ -2347,6 +2347,35 @@ dialog.px-dialog::backdrop {
     padding-inline: 12px;
   }
 }
+/* ── ALICe 的像素動作：舞台固定暗色（日夜一樣，光和銀髮才看得清楚），下面一排按鈕 ── */
+.px-moves__stage {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border: 4px solid var(--win-outline);
+  /* 地面從她腳底那一列開始（舞台高 186，腳在 166），左右鋪滿 */
+  background: linear-gradient(#23273a 0 calc(166 / 186 * 100%), #30344a 0);
+}
+.px-moves__stage canvas {
+  flex: none;
+  display: block;
+  image-rendering: pixelated;
+}
+.px-moves__note {
+  margin-block: 12px;
+  text-align: center;
+  color: var(--color-muted);
+}
+.px-moves__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+/* 燈城：她在做動作時先收起提示和斷橋那句，做完再出現 */
+[data-acting] :is(.px-explore__prompt, .px-explore__end) {
+  visibility: hidden;
+}
 /* 列印：待機畫面、花瓣、網路提示是畫面上的東西，不印（待機畫面蓋著時會把整篇內容擋掉） */
 @media print {
   .idle-screensaver,

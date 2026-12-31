@@ -47,9 +47,11 @@ export const LANTERN_LORE: Record<string, Lore> = {
   },
   keystone: {
     name: "缺了拱石的尖拱",
+    act: "slash",
     pages: [
       "通往城裡另一區的尖拱，左邊斷了一段拱石，上半截只靠右邊的石柱撐著，卻一直沒有塌。",
       "霧太濃，穿不過去。另一邊的壁龕裡，亮著做燈的人封好的『作品』。",
+      "守燈人路過時，會對著霧揮一刀。霧散開一下，又合上了。",
     ],
     link: { href: "/works", label: "直接去作品集" },
   },
@@ -183,7 +185,12 @@ export const LANTERN_LORE: Record<string, Lore> = {
   },
   "far-lighthouse": {
     name: "霧海上的小燈塔",
-    pages: ["斷口外是一整片霧海。很遠的地方，有一座小燈塔亮著。", "沒有路過得去。城裡其他地方，地圖上都到得了。"],
+    act: "cast",
+    pages: [
+      "斷口外是一整片霧海。很遠的地方，有一座小燈塔亮著。",
+      "沒有路過得去。守燈人走到這裡，會捧一團光送過去。",
+      "送不送得到，沒有人知道。城裡其他地方，地圖上都到得了。",
+    ],
     link: { href: "/map", label: "打開地圖" },
   },
 };

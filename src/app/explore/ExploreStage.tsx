@@ -360,6 +360,12 @@ export default function ExploreStage() {
   );
 
   // ---- 對話框 ----
+  /** 這次說明框裡找到了最後一件：關掉後歡呼一次 */
+  const allFoundRef = useRef(false);
+  const spotIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    spotIdsRef.current = spotIds;
+  }, [spotIds]);
   const openDialog = useCallback((id: string) => {
     setHelpHeard(true);
     if (!LORE[id]) return;
@@ -373,15 +379,23 @@ export default function ExploreStage() {
       // 寫回前先和存著的合併：回上一頁還原的舊畫面、另一個分頁，不會把別處發現的蓋掉
       const next = [...new Set([...readSeen(), ...prev, id])];
       if (next.length === prev.length) return prev;
+      const all = spotIdsRef.current;
+      if (all.length > 0 && all.includes(id) && all.every((s) => next.includes(s))) allFoundRef.current = true;
       localStorage.setItem(SEEN_KEY, JSON.stringify(next));
       return next;
     });
   }, []);
   const closeDialog = useCallback(() => {
+    const d = dialogStateRef.current;
     closedAt.current = performance.now();
     dialogStateRef.current = null;
     setDialog(null);
     engineRef.current?.setPaused(false);
+    // 看到最後一頁才關的，做那件東西上寫的動作（對著霧揮一刀、送一團光過去）
+    const last = d ? LORE[d.id] : undefined;
+    if (allFoundRef.current) engineRef.current?.act("cheer");
+    else if (d && last?.act && d.page === last.pages.length - 1) engineRef.current?.act(last.act);
+    allFoundRef.current = false;
     stageRef.current?.focus({ preventScroll: true });
   }, []);
   const advance = useCallback(() => {
@@ -587,6 +601,11 @@ export default function ExploreStage() {
             if (a) showArea(a.id, a.name);
           },
           onEnd: setAtEnd,
+          // 做動作時先收起提示，不蓋住她；哈欠很小，提示照留
+          onAct: (name) => {
+            if (name && name !== "yawn") stage.dataset.acting = name;
+            else delete stage.dataset.acting;
+          },
         }),
       )
       .then((e: ExploreEngine) => {

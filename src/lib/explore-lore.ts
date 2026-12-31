@@ -13,6 +13,8 @@ export type Lore = {
   link?: { href: string; label: string };
   /** 說明框一律放下面（要看的東西畫在畫面最上面，例：塔頂的天車） */
   low?: boolean;
+  /** 看到最後一頁、關掉之後她做的動作（要讓她站在朝右的位置：場景的 stand 放在東西左邊） */
+  act?: "slash" | "cast";
   /** 東西的上緣（場景座標 y）：一整片、比 ◆ 高很多的東西（例：一串散頁），調查提示放在它上面，不蓋住它 */
   top?: number;
 };

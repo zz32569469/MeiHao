@@ -124,7 +124,8 @@
    "id": "keystone",
    "x": 742,
    "y": 98,
-   "w": 30
+   "w": 30,
+   "stand": 712
   },
   {
    "id": "fallen-baluster",
