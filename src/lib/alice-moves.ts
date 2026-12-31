@@ -107,6 +107,20 @@ export const JUMP: AliceMove = {
   still: 5,
 };
 
+export const SPIN: AliceMove = {
+  key: "spin",
+  name: "跳起轉一圈",
+  note: "轉完沒站穩，有點害羞。",
+  file: "spin.png",
+  w: 200,
+  h: 190,
+  ax: 99,
+  foot: 172, // 離地的高度已經畫在格子裡
+  fps: 12,
+  order: beats([0, 5], [1, 3], [2, 1], [3, 2], [4, 2], [5, 1], [6, 1], [7, 3], [8, 2], [9, 5], [10, 12]),
+  still: 26,
+};
+
 export const SLASH: AliceMove = {
   key: "slash",
   name: "揮擊",
@@ -189,4 +203,4 @@ export const MAGIC: AliceMove = {
 };
 
 /** ALICe 頁的動作清單，照這個順序排 */
-export const ALICE_MOVES: AliceMove[] = [BREATHE, YAWN, CHEER, JUMP, SLASH, ORB, CAST, MAGIC_YAWN, MAGIC];
+export const ALICE_MOVES: AliceMove[] = [BREATHE, YAWN, CHEER, JUMP, SPIN, SLASH, ORB, CAST, MAGIC_YAWN, MAGIC];
