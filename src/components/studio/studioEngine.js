@@ -40,7 +40,7 @@ const SC = {
   blog: scene({ w: book, P: PAGE, PIC: { w: 0.56, h: 0.34 }, small: 90, modes: [3, 3], hold: true, mode: 3, kind: 4, IN: 1.85, OUT: 1.45, covered: 1.02, flat() { book.rise(0); }, stand(rise) { book.rise(rise); },
     keys: (t, dir) => (dir > 0 ? { push: part(t, 0, 0.5), spread: part(t, 0.4, 1.02), rise: part(t, 0.86, 1.62), dry: 1, girl: part(t, 1.55, 1.8), act: 1 } : { push: 1 - part(t, 0.62, 1.12), spread: 1 - part(t, 0.26, 0.74), rise: 1 - part(t, 0, 0.34), dry: 1, girl: 1 - part(t, 0, 0.12), act: 1 - part(t, 1.08, 1.42) }) }),
   past: { w: past, obj: 'room', dial: true, mode: 3, kind: 5, IN: 1.95, OUT: 1.2, covered: 1.3, set: setB, stand() { past.rise(past.END); past.dial.visible = true; past.big(0); },
-    keys: (t, dir) => (dir > 0 ? { grow: part(t, 0, 0.5), spread: part(t, 0.42, 1.3), up: (t - 0.42) / 0.88, lay: part(t, 1.25, 1.8), hand: part(t, 0.2, 0.42) - part(t, 1.3, 1.5), act: 1, big: 1 - part(t, 1.4, 1.75) } : { grow: 1 - part(t, 0.72, 1.12), spread: 1 - part(t, 0.24, 0.76), up: 9, lay: 1 - part(t, 0, 0.28), hand: part(t, 0.06, 0.24) - part(t, 0.76, 0.95), act: 1 - part(t, 0.95, 1.2), big: part(t, 0, 0.2) }) },
+    keys: (t, dir) => (dir > 0 ? { grow: part(t, 0, 0.5), spread: part(t, 0.42, 1.3), up: (t - 0.42) / 0.88, lay: part(t, 1.25, 1.8), hand: part(t, 0.2, 0.42) - part(t, 1.3, 1.5), act: 1, big: 1 - part(t, 1.4, 1.75), pan: part(t, 1.3, 1.95) } : { grow: 1 - part(t, 0.72, 1.12), spread: 1 - part(t, 0.24, 0.76), up: 9, lay: 1 - part(t, 0, 0.28), hand: part(t, 0.06, 0.24) - part(t, 0.76, 0.95), act: 1 - part(t, 0.95, 1.2), big: part(t, 0, 0.2), pan: 1 - part(t, 0, 0.24) }) },
 };
 const OBJ = (k) => SC[k]?.obj ?? k, FROM = Object.fromEntries(Object.keys(SC).map((k) => [OBJ(k), k])), PICS = Object.values(SC).filter((sc) => !sc.dial);   // 工作室裡的物件 ↔ 場景：時鐘叫 room，裡面的世界叫 past（room 已經是工作室）
 const room = buildRoom(kit, { townPainting: SC.works.paint, planSheet: SC.about.paint, monitor: SC.alice.paint, bookPages: SC.blog.paint }), WORLD = { room, works: town, about: me, alice: inside, blog: book, past };
@@ -55,13 +55,13 @@ const cur = () => WORLD[at], here = () => (at === "room" ? null : OBJ(at));
 function roomView(sc, p) { const k = io(p), v = room.view, scale = S * (sc.FRONT.scale / S) ** k; Object.assign(v, { az: mix(tr.az, sc.FRONT.az, k), el: mix(tr.el, sc.FRONT.el, k), scale }); v.look.copy(room.LOOK).sub(sc.c).multiplyScalar((1 - k) * S / scale).add(sc.c); }
 function sceneView(sc, p) { const k = io(p), v = sc.w.view; Object.assign(v, { az: mix(sc.P.az, v.az0, k), el: mix(sc.P.el, v.el0, k), scale: S }); v.look.lerpVectors(sc.P.look, sc.w.LOOK, k); }
 function applyTr() { const { sc, id, t, dir } = tr, q = Object.assign(tr, sc.keys(t, dir));
-  if (sc.dial) { const k = io(q.grow); for (const w of [room, past]) { Object.assign(w.view, { az: mix(tr.az, room.view.az0, k), el: mix(tr.el, room.view.el0, k), scale: S }); w.view.look.copy(room.LOOK); } room.ACT.room(tr.back ? part(t, 0, 0.3) : q.act); past.big(q.big); past.rise(q.up); if (past.uShow) { const s = dir > 0 || tr.stay ? 1 : 1 - part(t, 0, 0.16); past.uShow.value = s; past.showGirl(s > 0); } return; }
+  if (sc.dial) { const k = io(q.grow); for (const w of [room, past]) { Object.assign(w.view, { az: mix(tr.az, room.view.az0, k), el: mix(tr.el, room.view.el0, k), scale: S }); w.view.look.copy(room.LOOK); } const to = dir > 0 ? rest(past) : tr.from, p = io(q.pan); past.view.shift = [Math.round(to[0] * p), Math.round(to[1] * p)]; room.ACT.room(tr.back ? part(t, 0, 0.3) : q.act); past.big(q.big); past.rise(q.up); if (past.uShow) { const s = dir > 0 || tr.stay ? 1 : 1 - part(t, 0, 0.16); past.uShow.value = s; past.showGirl(s > 0); } return; }
   roomView(sc, q.push); if (id !== 'works') room.clear(part(q.push, 0, 0.38), id); if (sc.hold) room.ACT[id](tr.back ? part(t, 0, 0.3) : q.act); sceneView(sc, q.rise); if (sc.w.uShow) { sc.w.uShow.value = q.girl; sc.w.showGirl(q.girl > 0); } }
 const screenAt = (x, y, z) => { const v = new THREE.Vector3(x, z, y).project(room.camera); return [(v.x + 1) / 2 * W, (v.y + 1) / 2 * H]; };
 function drawDial() {   // 外圈：牆上的時鐘 → 畫面中間套住工作室 → 躺到地上（直接變成場景裡的那一圈）
   const { spread, grow, lay, hand } = tr, g = io(grow), l = io(lay), big = Math.min(W, H) * 0.46, r0 = 0.17 * 1.34 * S, ring = grow > 0; past.dial.visible = lay >= 1;
   if (spread < 1) renderWorld(room, setA, 0); else placeCamera(room, W, H); if (spread > 0) renderWorld(past, setB, 3);
-  const a = screenAt(0.14, 1.535, 1.66), b = [W / 2, H / 2], c = screenAt(...DIAL.at), m = (i) => mix(mix(a[i], b[i], g), c[i], l), r = r0 * (big / r0) ** g, R = DIAL.r * S;
+  const a = screenAt(0.14, 1.535, 1.66), b = [W / 2, H / 2], c = screenAt(...DIAL.at).map((v, i) => v + past.view.shift[i]), m = (i) => mix(mix(a[i], b[i], g), c[i], l), r = r0 * (big / r0) ** g, R = DIAL.r * S;
   if (!ring || lay >= 1) return compose(spread > 0 ? setB : setA, null, W, H);
   compose(spread < 1 ? setA : setB, spread > 0 ? setB : setA, W, H, [m(0), m(1), mix(r, R, l), mix(r, R / 2, l)], spread, Math.max(0, hand), tr.dir > 0 && !tr.back ? 5 : 6, mix(mix(2, 4.5, g), DIAL.half, l));
 }
@@ -78,13 +78,13 @@ function go(to, now = false) {
   if (tr || at === to) return; const dir = at === "room" ? 1 : -1, id = dir > 0 ? to : at, sc = SC[id]; panel = null; goalShift = [0, 0]; cancel(); select(null);
   for (const w of Object.values(WORLD)) { w.finishWalk?.(); w.sel = null; }
   const near = sc.dial && past.me && Math.hypot(past.me.at[0] - pxOf(past.girl.entry)[0], past.me.at[1] - pxOf(past.girl.entry)[1]) < 12;   // 時鐘那場鏡頭沒動，她站在原地就一直留著
-  if (dir > 0 && sc.paint) { sc.paint.done = true; room.ACT[id](0); } if (sc.dial) { room.put?.(room.girl.places.room); if (dir < 0) past.rewind(turns = 0); } Object.assign(sc.w.view, { shift: [0, 0] });
-  tr = { t: 0, dir, to, id, sc, stay: near, az: dir > 0 ? room.view.az : room.view.az0, el: dir > 0 ? room.view.el : room.view.el0 }; if (dir > 0 || !(sc.off || sc.dial) || near) sc.w.put?.(dir > 0 || near ? sc.w.girl.entry : sc.w.girl.home);
+  if (dir > 0 && sc.paint) { sc.paint.done = true; room.ACT[id](0); } if (sc.dial) { room.put?.(room.girl.places.room); if (dir < 0) past.rewind(turns = 0); } const from = [...sc.w.view.shift]; Object.assign(sc.w.view, { shift: [0, 0] }); if (dir > 0) pan = [1, 0];
+  tr = { t: 0, dir, to, id, sc, from, stay: near, az: dir > 0 ? room.view.az : room.view.az0, el: dir > 0 ? room.view.el : room.view.el0 }; if (dir > 0 || !(sc.off || sc.dial) || near) sc.w.put?.(dir > 0 || near ? sc.w.girl.entry : sc.w.girl.home);
   applyTr(); if (CALM || now) finish(); else kick();
 }
 function cover() { if (tr && tr.dir > 0 && !tr.back && !tr.covered) { tr.covered = true; job?.onCovered?.(); } }
 function finish() {
-  if (!tr) return; const back = tr.back; if (back) tr.t = 0; else { cover(); if (!tr) return; tr.t = 9; } applyTr(); const { sc, id } = tr, to = back ? "room" : tr.to; tr = null; at = to; sc.stand(1, 1); if (sc.paint) { sc.paint.done = !sc.off; sc.pic.material.map = sc.paint.tex; } room.ACT[OBJ(id)](0); room.clear(0, id);
+  if (!tr) return; const back = tr.back; if (back) tr.t = 0; else { cover(); if (!tr) return; tr.t = 9; } applyTr(); const { sc, id } = tr, to = back ? "room" : tr.to; tr = null; at = to; goalShift = rest(); sc.stand(1, 1); if (sc.paint) { sc.paint.done = !sc.off; sc.pic.material.map = sc.paint.tex; } room.ACT[OBJ(id)](0); room.clear(0, id);
   Object.assign(room.view, { az: room.view.az0, el: room.view.el0, taz: room.view.az0, tel: room.view.el0, scale: S }); room.view.look.copy(room.LOOK); sc.w.view.taz = sc.w.view.az0; sc.w.view.tel = sc.w.view.el0;
   if (at === "room") room.put?.(room.girl.places[OBJ(id)]); else sc.w.goTo?.(sc.w.girl.home);
   kick(); const j = job; job = null; j?.off?.(); if (back) j?.onCancel?.(); else j?.onDone?.();
@@ -121,7 +121,7 @@ function draw() { if (!W || dead || !ready) return; draws++; if (tr) drawTr(); e
 function resize() {   // 整數倍放大（以裝置像素算），照外框大小；手機直向也放得下整間
   const dpr = devicePixelRatio || 1, dw = Math.round(frame.clientWidth * dpr), dh = Math.round(frame.clientHeight * dpr); if (!dw || !dh || dead) return;
   boxW = frame.clientWidth; boxH = frame.clientHeight; K = Math.max(1, Math.floor(Math.min(dw / 360, dh / 345))); W = Math.ceil(dw / K); H = Math.ceil(dh / K); W += W % 2; H += H % 2; setA.size(W, H); setB.size(W, H);
-  renderer.setSize(W, H, false); canvas.style.width = W * K / dpr + "px"; canvas.style.height = H * K / dpr + "px"; if (panel) aim(true); draw();
+  renderer.setSize(W, H, false); canvas.style.width = W * K / dpr + "px"; canvas.style.height = H * K / dpr + "px"; if (panel) aim(true); else if (!tr) cur().view.shift = [...goalShift = rest()]; draw();
 }
 const px = () => K / (devicePixelRatio || 1);
 
@@ -134,7 +134,7 @@ function rectOf(k) { const w = cur(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1
 
 let told = "";
 function placeName() {   // 名稱牌的位置（外框裡的 CSS px）：先看到物件反應，再出現名稱；沒變就不通知
-  let p = null; const pull = panel?.k === "timeline" && !pulled; if (!tr && (!panel || pull) && sel && cur().SPOTS[sel].t >= 0.55) { const [x0, y0, x1, y1] = rectOf(sel), below = cur().below === sel, s = px(), ox = (boxW - W * s) / 2, oy = (boxH - H * s) / 2; p = { x: Math.round(clamp(ox + (x0 + x1) / 2 * s, 70, boxW - 70)), y: Math.round(below ? oy + y1 * s + 8 : Math.max(96, oy + y0 * s - 8)), below }; }
+  let p = null; const pull = panel?.k === "timeline" && !pulled; if (!tr && (!panel || pull) && sel && cur().SPOTS[sel].t >= 0.55) { const [x0, y0, x1, y1] = rectOf(sel), s = px(), ox = (boxW - W * s) / 2, oy = (boxH - H * s) / 2, below = cur().below === sel || (!!cur().BOX && oy + y0 * s < 78); p = { x: Math.round(clamp(ox + (x0 + x1) / 2 * s, 70, boxW - 70)), y: Math.round(below ? oy + y1 * s + 8 : Math.max(96, oy + y0 * s - 8)), below }; }
   const now = `${at}:${sel}:${p?.x}:${p?.y}`; if (now !== told) { told = now; onSelect?.(sel, p, here(), pull && p ? "pull" : null); }
 }
 let sel = null, goal = null, reached = null, wait = 0;
@@ -151,19 +151,22 @@ function arriveAt(k) {
 function open(k) { if (dead || tr) return; if (goal === k) return arriveAt(k); if (job) drop(); walkTo(k); }
 
 // ---- 文字面板：寬的畫面在右邊、直的在下面；打開時把場景移到剩下的空地中間 -----------------------------------------------------
-let panel = null, goalShift = [0, 0];
+let panel = null, goalShift = [0, 0], pan = [1, 0];
+// 比工作室長的房間（時光屋）：放得下就擺中間；放不下，滑鼠移到哪邊或手指往旁邊滑，鏡頭就移過去看。avail＝面板沒蓋到的寬
+const roomy = (w, avail = W) => (w.BOX ? w.BOX.map(([a, b], i) => Math.max(0, (b - a + 8 - [avail, H][i]) / 2)) : [0, 0]);
+function rest(w = cur(), avail = W, p = pan) { if (!w.BOX) return [0, 0]; const o = roomy(w, avail); return w.BOX.map(([a, b], i) => Math.round(-(a + b) / 2 + clamp(p[i], -1, 1) * o[i])); }
 /** 可以放文字的範圍（外框裡的 CSS px）；外框大小變了要重問。 */
 function safeArea() { const w = frame.clientWidth, h = frame.clientHeight; if (w > h) { const pw = Math.round(Math.min(468, w * 0.45)); return { x: w - pw, y: 0, width: pw, height: h, side: "right" }; } const ph = Math.round(h * 0.54); return { x: 0, y: h - ph, width: w, height: ph, side: "bottom" }; }
 /** 頁面打開哪個物件的文字；null＝關掉。height：直的畫面上面板實際多高。 */
-function setPanel(k, { height } = {}) { if (dead || at === "room" || tr) return; panel = k && cur().SPOTS[k] ? { k, height } : null; if (panel) { select(k); aim(CALM); } else { goalShift = [0, 0]; select(null); } kick(); }
+function setPanel(k, { height } = {}) { if (dead || at === "room" || tr) return; panel = k && cur().SPOTS[k] ? { k, height } : null; if (panel) { select(k); aim(CALM); } else { goalShift = rest(); select(null); } kick(); }
 function aim(now) {
-  const q = 1 / px(), a = safeArea(); if (a.side === "right") goalShift = [-Math.round(a.width * q / 2), 0];
-  else { const s = cur().view.shift, r = rectOf(panel.k), free = boxH - (panel.height ?? a.height); const x0 = (W - boxW * q) / 2; goalShift = [Math.round(Math.max(x0 + 12 - (r[0] - s[0]), Math.min(0, W - x0 - 12 - (r[2] - s[0])))), Math.round(Math.min(free * q - 26 - r[3], free * q * 0.55 - (r[1] + r[3]) / 2) + s[1])]; }
+  const q = 1 / px(), a = safeArea(); if (a.side === "right") { const o = rest(cur(), W - a.width * q, [1, 0]); goalShift = [o[0] - Math.round(a.width * q / 2), o[1]]; }
+  else { const s = cur().view.shift, r = rectOf(panel.k), free = boxH - (panel.height ?? a.height); const x0 = (W - boxW * q) / 2; goalShift = [Math.round(Math.max(x0 + 12 - (r[0] - s[0]), Math.min(rest()[0], W - x0 - 12 - (r[2] - s[0])))), Math.round(Math.min(free * q - (cur().BOX && panel.k === "timeline" ? 270 : 26) - r[3], free * q * 0.55 - (r[1] + r[3]) / 2) + s[1])]; }
   if (now) cur().view.shift = [...goalShift];
 }
 
 // ---- 時間：物件反應每秒 12 格、走路每秒 8 格；轉場和鏡頭照螢幕更新；都停了就不再重畫 ----------------------------------------------
-let acc = 0, raf = 0, last = 0, beat = 0, drag = null, turns = 0, dragged = false, pulled = false;
+let acc = 0, raf = 0, last = 0, beat = 0, drag = null, slide = null, turns = 0, dragged = false, pulled = false;
 function tick(dt) {
   let dirty = false, busy = false; const w = cur(), v = w.view;
   if (tr) { tr.t += tr.back ? -dt * 1.6 : dt; if (tr.t >= tr.sc.covered) cover(); if (!tr) return [true, true]; if (tr.back ? tr.t <= 0 : tr.t >= (tr.dir > 0 ? tr.sc.IN : tr.sc.OUT)) finish(); else applyTr(); return [true, true]; }
@@ -184,13 +187,16 @@ const breath = CALM ? 0 : setInterval(() => { if (document.hidden || !ready || t
 const stop = new AbortController(), on = (type, f) => canvas.addEventListener(type, f, { signal: stop.signal });
 // 時光屋的時鐘可以拖：往回轉，傢俱照順序一件件收起來，回到搬進來以前；放開就轉回現在
 const clockAt = () => { const r = rectOf("timeline"); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; }, spinOf = (e) => { const [x, y] = local(e), c = clockAt(); return -Math.atan2(x - c[0], c[1] - y) / (Math.PI * 2); };
-on("pointerdown", (e) => { dragged = false; if (at !== "past" || tr || !ready || pick(...local(e), 14) !== "timeline") return; drag = { a: spinOf(e), id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+on("pointerdown", (e) => { dragged = false; if (at !== "past" || tr || !ready) return; if (pick(...local(e), 14) !== "timeline") { if (!panel && e.pointerType !== "mouse" && roomy(past).some((v) => v > 0)) slide = { id: e.pointerId, x: e.clientX, y: e.clientY, pan: [...pan] }; return; } drag = { a: spinOf(e), id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
 on("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; if (!dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return; if (!dragged) { cancel(); pulled = true; } dragged = true; const a = spinOf(e); let d = a - drag.a; d -= Math.round(d); drag.a = a; turns = clamp(turns + d); past.rewind(turns); if (!raf) kick(); });
-for (const n of ["pointerup", "pointercancel"]) on(n, (e) => { if (drag && e.pointerId === drag.id) { drag = null; kick(); } });
-canvas.addEventListener("touchmove", (e) => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false, signal: stop.signal });   // 拖時鐘的時候頁面不要跟著捲
-on("pointermove", (e) => { if (drag) return; if (e.pointerType === "touch" || tr || goal || !ready) return; if (!panel) select(pick(...local(e), 5)); if (!CALM) { const v = cur().view; v.taz = v.az0 + (e.clientX / innerWidth - 0.5) * 5; v.tel = v.el0 - (e.clientY / innerHeight - 0.5) * 2.4; if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } } });
+// 手指往旁邊滑：看長房間的另一邊；上下滑照常捲頁（只有上下也放不下時才一起移）
+const sideways = (x, y) => Math.abs(x - slide.x) > Math.abs(y - slide.y) || roomy(past)[1] > 0;
+on("pointermove", (e) => { if (!slide || e.pointerId !== slide.id || tr || panel) return; const d = [e.clientX - slide.x, e.clientY - slide.y]; if (!dragged) { if (Math.hypot(...d) < 8) return; if (!sideways(e.clientX, e.clientY)) { slide = null; return; } cancel(); canvas.setPointerCapture(e.pointerId); } dragged = true; const o = roomy(past); pan = pan.map((_, i) => (o[i] ? clamp(slide.pan[i] + d[i] / px() / o[i], -1, 1) : 0)); past.view.shift = [...goalShift = rest()]; draw(); });
+for (const n of ["pointerup", "pointercancel"]) on(n, (e) => { if (slide && e.pointerId === slide.id) slide = null; if (drag && e.pointerId === drag.id) { drag = null; kick(); } });
+canvas.addEventListener("touchmove", (e) => { const p = e.touches[0]; if (e.cancelable && (drag || (slide && (dragged || sideways(p.clientX, p.clientY))))) e.preventDefault(); }, { passive: false, signal: stop.signal });   // 拖時鐘、往旁邊滑的時候頁面不要跟著捲
+on("pointermove", (e) => { if (drag) return; if (e.pointerType === "touch" || tr || goal || !ready) return; if (!panel) select(pick(...local(e), 5)); if (!CALM) { const v = cur().view; v.taz = v.az0 + (e.clientX / innerWidth - 0.5) * 5; v.tel = v.el0 - (e.clientY / innerHeight - 0.5) * 2.4; if (v === past.view && !panel) { pan = [1 - 2 * e.clientX / innerWidth, 1 - 2 * e.clientY / innerHeight]; goalShift = rest(); } if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } } });
 on("pointerleave", () => { if (!panel && !goal && !tr) select(null); });
-on("click", (e) => { if (!ready) return; if (dragged) { dragged = false; return; } if (tr) return finish(); const k = pick(...local(e), 14); if (k && k !== panel?.k) { if (goal === k) return arriveAt(k); if (panel) { panel = null; goalShift = [0, 0]; } if (job) { const j = job; drop(); j.onCancel?.(); } walkTo(k); } else if (!k) { if (goal || job) abort(); cancel(); if (!panel) select(null); onMiss?.(here()); } });
+on("click", (e) => { if (!ready) return; if (dragged) { dragged = false; return; } if (tr) return finish(); const k = pick(...local(e), 14); if (k && k !== panel?.k) { if (goal === k) return arriveAt(k); if (panel) { panel = null; goalShift = rest(); } if (job) { const j = job; drop(); j.onCancel?.(); } walkTo(k); } else if (!k) { if (goal || job) abort(); cancel(); if (!panel) select(null); onMiss?.(here()); } });
 const ro = new ResizeObserver(resize); ro.observe(frame);
 
 sheets.then((s) => {
