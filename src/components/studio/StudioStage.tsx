@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import { useReducedMotion } from "@/lib/motion";
+import { markNavPending } from "@/lib/nav-pending";
 import { BASE_PATH } from "@/lib/site-config";
 import { SCENES, sceneItems, sceneOf, type SceneId, type Stop } from "@/lib/studio-scenes";
 import { useIsNight } from "@/lib/theme";
@@ -102,6 +103,7 @@ export default function StudioStage({ posts, children }: { posts: Stop[]; childr
         signal: trip.signal,
         onCovered() {
           if (isScene(slug)) headRef.current = slug;
+          markNavPending();
           router.push(loc.href);
         },
         onDone() {

@@ -56,7 +56,10 @@ export default function StudioMap() {
                   onMouseEnter={() => select(l.slug)}
                   onClick={(e) => {
                     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                    if (go(l.slug)) e.preventDefault();
+                    if (!go(l.slug)) return;
+                    // 她還要走過去，這時還沒換頁：不讓「載入中」的提示當成在換頁
+                    e.preventDefault();
+                    e.stopPropagation();
                   }}
                 >
                   {l.name}

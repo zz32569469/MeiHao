@@ -88,7 +88,10 @@ export default function NetStatus() {
     };
   }, []);
 
-  const shown = (note === "pending" || note === "slow") && pendingFrom !== norm(pathname) ? null : note;
+  // 換好頁就清掉：只是藏著的話，之後回到同一頁又會冒出來
+  const arrived = (note === "pending" || note === "slow") && pendingFrom !== norm(pathname);
+  if (arrived) setNote(null);
+  const shown = arrived ? null : note;
 
   return (
     <div className="net-status" role="status">
