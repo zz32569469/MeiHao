@@ -42,7 +42,8 @@ const css = (n) => '#' + n.toString(16).padStart(6, '0');
 function painted(m) { const was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was?.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a = 0.9;'); }; m.customProgramCacheKey = () => 'painted' + m.type; return m; }
 
 // ---- 一個世界：場景、燈、熱點、鏡頭 --------------------------------------------------------------------------
-function makeWorld({ look, az, el, spots, window: hasWindow = false }) {
+function makeWorld({ look, az, el, spots, window: win = false }) {
+const hasWindow = !!win, PANE = win.y1 ? win : WIN;   // 窗戶可以換位置：給 { y0, y1, z0, z1 }
 const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40), LOOK = new THREE.Vector3(look[0], look[2], look[1]);
 const SPOTS = {}; Object.entries(spots).forEach(([k, name], i) => { SPOTS[k] = { name, t: 0, on: false, meshes: [], layer: i + 1 }; });
 const hemi = NIGHT ? new THREE.HemisphereLight(0x8593a0, 0x39403f, 1.3) : new THREE.HemisphereLight(0xeaf2ff, 0xc3cbc6, 1.75);
@@ -51,7 +52,7 @@ sun.position.set(LOOK.x + 3.2, 8, LOOK.z + 4.4); sun.target.position.copy(LOOK);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.01;
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
 scene.add(hemi, sun, sun.target);
-const U = { uWin: { value: new THREE.Vector4(WIN.y0, WIN.y1, WIN.z0, WIN.z1) }, uWinDir: { value: wd }, uWinGain: { value: hasWindow ? (NIGHT ? 0.55 : 0.5) : 0 }, uWinCol: { value: new THREE.Color(NIGHT ? 0x9cc6cc : 0xfff3d6) } };
+const U = { uWin: { value: new THREE.Vector4(PANE.y0, PANE.y1, PANE.z0, PANE.z1) }, uWinDir: { value: wd }, uWinGain: { value: hasWindow ? win.gain ?? (NIGHT ? 0.55 : 0.5) : 0 }, uWinCol: { value: new THREE.Color(NIGHT ? 0x9cc6cc : 0xfff3d6) } };
 const mats = new Map();
 function mat(color, pat = 'none', emissive = 0) {
   const key = `${color}:${pat}:${emissive}`; if (mats.has(key)) return mats.get(key);
@@ -189,7 +190,21 @@ const compScene = quad(CU, `varying vec2 vUv; uniform sampler2D tA, tB; uniform 
     if (uWet >= 0.0 && uKind > 2.5 && uKind < 3.5) {   // 像關掉電視：畫面先縮回螢幕裡，壓成一條亮線，再縮成一個點
       float e = 1.0 - uWet, a0 = clamp(e / 0.44, 0.0, 1.0), a1 = clamp((e - 0.44) / 0.26, 0.0, 1.0), a2 = clamp((e - 0.72) / 0.28, 0.0, 1.0); a0 = a0 * a0 * (3.0 - 2.0 * a0); vec2 p = floor(vUv * uSize) + 0.5 - uRect.xy, h = mix(uSize * 0.5, uRect.zw, a0); h = vec2(mix(h.x, 1.5, a2 * a2), mix(h.y, 1.5, a1 * a1));
       c = vec4(a.rgb, a.a > 0.0 ? 1.0 : 0.0); if (abs(p.x) <= h.x && abs(p.y) <= h.y) c = vec4(mix(texture2D(tB, p / h * 0.5 + 0.5).rgb, uInk[3], a1 * a1), 1.0); else if (a0 < 1.0 && abs(p.x) <= h.x + 2.0 && abs(p.y) <= h.y + 2.0) c = vec4(uInk[1], 1.0); }
-    if (uWet >= 0.0 && uKind > 3.5) {   // 翻書：右頁從外側掀起來，彎著翻過書脊，邊翻邊長大蓋過畫面，落到左邊；背面就是新的那一頁
+    if (uKind > 4.5) {   // 時鐘：鐘面的外圈從牆上放大到套住工作室，指針倒著掃一圈，掃過的地方換成以前的房間；最後外圈躺平到地上。uWet＝掃過幾圈、uDry＝指針長度、uCell2＝外圈粗細
+      vec2 p = floor(vUv * uSize) + 0.5 - uRect.xy, q = p / uRect.zw; float T = 6.2831853, d = length(q), an = fract(-atan(q.x, q.y) / T), px = d * uRect.z; vec3 B = texture2D(tB, vUv).rgb;
+      if (an < uWet) c = vec4(B, 1.0); if (c.a < 0.5 || distance(c.rgb, uInk[4]) < 0.004) c = vec4(uInk[4], floor(clamp(uWet, 0.0, 1.0) * 24.0 + 0.5) / 24.0);   // 房間外面的底色整片慢慢換（工作室那邊是透明的），不被指針切成兩半
+      if (uWet > 0.0 && uWet < 1.0 && uDry > 0.5 && d < 1.0 && c.a > 0.99) { float back = (uKind > 5.5 ? an - uWet : uWet - an) * T * px; if (back >= 0.0) {   // 光尾拖在指針剛掃過的那一側
+        if (back < 26.0) c.rgb = mix(c.rgb, uInk[3], back < 9.0 ? 0.5 : (back < 17.0 ? 0.28 : 0.12)); } }
+      float ring = abs(d - 1.0) * px / max(d, 0.001), tk = abs(fract(an * 12.0 + 0.5) - 0.5) / 12.0 * T * px, big = step(abs(fract(an * 4.0 + 0.5) - 0.5) / 4.0, 0.01);
+      if (uCell2 < 3.4 && uWet >= 1.0 && distance(B, uInk[4]) > 0.004) { gl_FragColor = c;   // 躺下去以後在房間後面
+        #include <colorspace_fragment>
+        return; }
+      if (ring < uCell2) c = vec4(uInk[0], 1.0); else if (d < 1.0 && ring < uCell2 + 1.0 && uCell2 > 2.0) c = vec4(uInk[1], 1.0);
+      if (d < 1.0 && d > 0.95 - 0.05 * big && tk < uCell2 * 0.6) c = vec4(uInk[0], 1.0);
+      for (int i = 0; i < 2; i++) { float a = -T * (i == 0 ? uWet : uWet / 12.0 + 0.86), len = (i == 0 ? 0.84 : 0.5) * uDry * uRect.z, wd = i == 0 ? 3.0 : 4.0; vec2 u = vec2(sin(a), cos(a)); float al = dot(p, u), si = abs(dot(p, vec2(u.y, -u.x)));
+        if (uDry > 0.0 && al > -12.0 && al < len) { if (si < wd - 1.0) c = vec4(uInk[i == 0 ? 2 : 0], 1.0); else if (si < wd) c = vec4(uInk[1], 1.0); } else if (i == 0 && uDry > 0.9 && uWet > 0.0 && uWet < 1.0 && al > 0.0 && d < 1.0 && si < 1.0) c = vec4(uInk[3], 1.0); }
+      if (uDry > 0.0 && length(p) < 6.0) c = vec4(uInk[length(p) < 3.0 ? 1 : 0], 1.0); }
+    else if (uWet >= 0.0 && uKind > 3.5) {   // 翻書：右頁從外側掀起來，彎著翻過書脊，邊翻邊長大蓋過畫面，落到左邊；背面就是新的那一頁
       vec2 p = floor(vUv * uSize) + 0.5 - uRect.xy, full = uSize * 0.5 + 2.0, r = uRect.zw, pt = vec2(0.0), hit = vec2(-1.0, 1.0); float k = uWet, tall = mix(r.y, full.y, smoothstep(0.0, 0.3, k)), z = 0.0, top = -1.0, far = 0.0, low = 0.0;
       float L = mix(r.x, full.x * (1.0 + 1.1 * (1.0 - smoothstep(0.4, 1.0, k))), smoothstep(0.0, 0.42, k));
       for (int i = 0; i < 28; i++) { float s = (float(i) + 0.5) / 28.0, a = 3.14159265 * clamp(k * 1.7 - 0.7 * (1.0 - s), 0.0, 1.0), x0 = pt.x * (1.0 + 0.3 * z), m0 = 1.0 + 0.3 * z; pt.x += L * cos(a) / 28.0; z += sin(a) / 28.0; float m1 = 1.0 + 0.3 * z, x1 = pt.x * m1, d = x1 - x0; far = max(far, x1); low = min(low, x1);
@@ -214,9 +229,10 @@ const compScene = quad(CU, `varying vec2 vUv; uniform sampler2D tA, tB; uniform 
       if (wet && b.a < 0.75) { int k = (row + 0.5) * rh < H * 0.55 ? 0 : 3; c.rgb = str < 0.36 ? uInk[k] : (str < 0.62 ? uInk[k + 1] : uInk[k + 2]); } }
     gl_FragColor = c;
     #include <colorspace_fragment>
+    gl_FragColor.rgb *= c.a;
   }`);
-const ROLL = (NIGHT ? [0x9db4ba, 0xc3d3d6, 0x10222b, 0x6f8a93] : [0xd3e2e6, 0xf3f8f9, 0x23485c, 0xa3bfca]).map((c) => new THREE.Color(c)), BRUSH = CU.uInk.value, GLOW = [0x2b7a66, 0x5fc7a4, 0x9ff0d4, 0xeafff7].map((c) => new THREE.Color(c)), LEAF = (NIGHT ? [0xb9ae97, 0xcfc4aa] : [0xf6efdd, 0xfffaf0]).map((c) => new THREE.Color(c)); for (const r of [ROLL, GLOW, LEAF]) while (r.length < 6) r.push(r[0]);
-function compose(a, b, W, H, rect, wet, dry, kind = 0) { CU.uKind.value = kind; CU.uInk.value = kind > 3 ? LEAF : kind > 1 ? GLOW : kind ? ROLL : BRUSH; if (rect) CU.uCell2.value = rect[2] * 2 / 23; CU.tA.value = a.out.texture; CU.tB.value = (b ?? a).out.texture; CU.uSize.value.set(W, H); if (rect) CU.uRect.value.set(...rect); CU.uWet.value = b ? wet : -1; CU.uDry.value = dry ?? 0; renderer.setRenderTarget(null); renderer.clear(); renderer.render(compScene, flatCam); }
+const ROLL = (NIGHT ? [0x9db4ba, 0xc3d3d6, 0x10222b, 0x6f8a93] : [0xd3e2e6, 0xf3f8f9, 0x23485c, 0xa3bfca]).map((c) => new THREE.Color(c)), BRUSH = CU.uInk.value, GLOW = [0x2b7a66, 0x5fc7a4, 0x9ff0d4, 0xeafff7].map((c) => new THREE.Color(c)), LEAF = (NIGHT ? [0xb9ae97, 0xcfc4aa] : [0xf6efdd, 0xfffaf0]).map((c) => new THREE.Color(c)); const DIALS = (NIGHT ? [0xcdb491, 0x2a2422, 0x5fc7a4, 0x9ff0d4, 0x2a2422] : [0x4c3b2e, 0xf6efdf, 0x2d6352, 0x7fe0bd, 0xb7a48f]).map((c) => new THREE.Color(c)); for (const r of [ROLL, GLOW, LEAF, DIALS]) while (r.length < 6) r.push(r[0]);
+function compose(a, b, W, H, rect, wet, dry, kind = 0, cell) { CU.uKind.value = kind; CU.uInk.value = kind > 4 ? DIALS : kind > 3 ? LEAF : kind > 1 ? GLOW : kind ? ROLL : BRUSH; if (rect) CU.uCell2.value = cell ?? rect[2] * 2 / 23; CU.tA.value = a.out.texture; CU.tB.value = (b ?? a).out.texture; CU.uSize.value.set(W, H); if (rect) CU.uRect.value.set(...rect); CU.uWet.value = b ? wet : -1; CU.uDry.value = dry ?? 0; renderer.setRenderTarget(null); renderer.clear(); renderer.render(compScene, flatCam); }
 
 // 把世界縮小畫一張，讀成畫布用的顏色
 const SRGB = Uint8Array.from({ length: 256 }, (_, i) => { const x = i / 255; return Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)); });
