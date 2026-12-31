@@ -2203,6 +2203,10 @@ dialog.px-dialog::backdrop {
   min-height: 420px;
   overflow: hidden;
 }
+/* 時光屋可以往旁邊滑著看，滑過頭不要變成瀏覽器的回上一頁 */
+html:has(.px-studio[data-scene="room"]) {
+  overscroll-behavior-x: none;
+}
 .px-studio .px-hud {
   position: relative;
   z-index: 5;
@@ -2243,6 +2247,10 @@ dialog.px-dialog::backdrop {
   max-width: none;
   height: auto;
   transform: translate(-50%, -50%);
+}
+/* 時光屋比直向手機寬（圖的 64%），放不下時和 3D 一樣先靠左 */
+.px-studio[data-scene="room"] .px-studio__still {
+  left: max(50%, var(--still-w, 740px) * 0.322);
 }
 html.dark .px-studio__still--day,
 html:not(.dark) .px-studio__still--night {
