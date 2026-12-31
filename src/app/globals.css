@@ -2377,6 +2377,9 @@ html:not(.dark) .px-studio__still--night {
 .px-studio[data-scene="alice"] {
   background: #2e7562;
 }
+.px-studio[data-scene="blog"] {
+  background: #4c726d;
+}
 html.dark .px-studio[data-scene="works"] {
   background: #222e32;
 }
@@ -2385,6 +2388,9 @@ html.dark .px-studio[data-scene="about"] {
 }
 html.dark .px-studio[data-scene="alice"] {
   background: #0d322a;
+}
+html.dark .px-studio[data-scene="blog"] {
+  background: #1b2a2c;
 }
 .px-studio__name {
   position: absolute;
@@ -2538,10 +2544,16 @@ html.dark .px-studio[data-scene="alice"] {
 /* 橫的平板：房間靠近左邊，提示墊一塊底才看得清楚 */
 @media (min-width: 640px) and (max-width: 1199px) and (min-aspect-ratio: 1/1) {
   .px-studio__hint {
-    width: fit-content;
+    width: max-content;
     padding: 2px 12px;
     background: var(--win-bg);
     color: var(--ink);
+  }
+}
+/* 文章標題比較長，按鈕多給一點寬度才不會折行 */
+@media (min-width: 640px) and (min-height: 500px) and (min-aspect-ratio: 1/1) {
+  .px-studio[data-scene] .px-studio__nav {
+    width: min(400px, 40vw);
   }
 }
 @media (min-width: 640px) and (max-height: 499px) {

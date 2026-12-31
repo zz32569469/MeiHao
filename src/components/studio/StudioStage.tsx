@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { LOCATIONS } from "@/lib/locations";
 import { useReducedMotion } from "@/lib/motion";
 import { BASE_PATH } from "@/lib/site-config";
-import { SCENES, sceneOf, type SceneId } from "@/lib/studio-scenes";
+import { SCENES, sceneItems, sceneOf, type SceneId, type Stop } from "@/lib/studio-scenes";
 import { useIsNight } from "@/lib/theme";
 import { WORKS } from "@/lib/works";
 
@@ -38,6 +38,8 @@ type Stage = {
   current: string | null;
   /** 場景裡打開了哪個東西的文字 */
   opened: string | null;
+  /** 冒險日誌裡的文章 */
+  posts: Stop[];
   select: (id: string | null) => void;
   /** 地圖：去某個地點。回傳 false＝還沒載入，照一般連結換頁 */
   go: (slug: string) => boolean;
@@ -57,7 +59,7 @@ export function useStudioStage() {
 
 const isScene = (id: string): id is SceneId => Object.hasOwn(SCENES, id);
 
-export default function StudioStage({ children }: { children: React.ReactNode }) {
+export default function StudioStage({ posts, children }: { posts: Stop[]; children: React.ReactNode }) {
   const router = useRouter();
   const place = sceneOf(usePathname());
   const night = useIsNight();
@@ -153,6 +155,7 @@ export default function StudioStage({ children }: { children: React.ReactNode })
           start: sessionStorage.getItem(LAST_KEY),
           scene: placeRef.current,
           works: WORKS.map((w) => w.slug),
+          posts,
           onSelect: (id: string | null, at: Omit<Label, "id"> | null) => {
             if (!readyRef.current) return;
             setCurrent(id);
@@ -190,7 +193,7 @@ export default function StudioStage({ children }: { children: React.ReactNode })
       engine?.dispose();
       canvas.remove();
     };
-  }, [night, reduced, mode, go, close]);
+  }, [night, reduced, mode, posts, go, close]);
 
   // 網址變了而 3D 不在那裡（返回、上一頁、頁面裡的連結）：讓 3D 跟過去
   useEffect(() => {
@@ -264,6 +267,7 @@ export default function StudioStage({ children }: { children: React.ReactNode })
       busy,
       current,
       opened,
+      posts,
       select: (id) => engineRef.current?.select(id),
       go,
       open: (id) => {
@@ -273,10 +277,10 @@ export default function StudioStage({ children }: { children: React.ReactNode })
       close,
       makeRoom: (id, height) => engineRef.current?.panel(id, { height }),
     }),
-    [failed, busy, current, opened, go, close, place],
+    [failed, busy, current, opened, posts, go, close, place],
   );
 
-  const names = place ? SCENES[place].items : LOCATIONS.map((l) => ({ id: l.slug, name: l.name }));
+  const names = place ? sceneItems(place, posts) : LOCATIONS.map((l) => ({ id: l.slug, name: l.name }));
   const named = !busy && label && names.find((n) => n.id === label.id);
   const flat = failed && !place;
 

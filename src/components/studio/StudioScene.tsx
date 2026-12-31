@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import ArrivalReveal from "@/components/game/ArrivalReveal";
 import GameHud from "@/components/game/GameHud";
 import { moveFocusByArrow } from "@/lib/arrow-focus";
-import { SCENES, type SceneId } from "@/lib/studio-scenes";
+import { SCENES, sceneItems, type SceneId } from "@/lib/studio-scenes";
 import { useStudioStage } from "./StudioStage";
 
 const noop = () => () => {};
@@ -15,8 +15,9 @@ export type SceneTexts = Record<string, { title: string; meta?: string; body: Re
 // 走進物件之後的那一頁：畫面是 3D 場景（或靜態圖），點東西就在旁邊打開它的文字。
 // 文字都寫在頁面的 HTML 裡：沒有 JavaScript 時整份直接列出來，搜尋引擎也讀得到。
 export default function StudioScene({ scene, texts }: { scene: SceneId; texts: SceneTexts }) {
-  const { title, hint, items } = SCENES[scene];
-  const { busy, current, opened, select, open, close, makeRoom } = useStudioStage();
+  const { title, hint } = SCENES[scene];
+  const { busy, current, opened, posts, select, open, close, makeRoom } = useStudioStage();
+  const items = sceneItems(scene, posts);
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const navRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLElement>(null);
