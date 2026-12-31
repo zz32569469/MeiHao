@@ -874,6 +874,9 @@ html:not(.dark) .px-map__keys {
   left: 50%;
   top: 12px;
   width: min(calc(100% - 24px), 84%, 640px);
+  /* 寬度取偶數、位置取整數：框落在半格上時，第一次打開畫面會停約 0.3 秒（不認得 round 的瀏覽器用上面那行） */
+  width: round(down, min(100% - 24px, 84%, 640px), 2px);
+  left: round(50%, 1px);
   transform: translateX(-50%);
   padding: 10px 24px 8px;
   border: 0;
@@ -1498,6 +1501,7 @@ html {
   }
   .px-explore__dialog {
     width: min(calc(100% - 24px), 72%, 960px);
+    width: round(down, min(100% - 24px, 72%, 960px), 2px);
   }
   .px-explore__dialog-link {
     min-height: 44px;
@@ -1546,6 +1550,7 @@ html {
   }
   .px-explore__dialog {
     width: min(calc(100% - 24px), 72%, 1320px);
+    width: round(down, min(100% - 24px, 72%, 1320px), 2px);
   }
   .px-explore__prompt {
     min-height: 56px;

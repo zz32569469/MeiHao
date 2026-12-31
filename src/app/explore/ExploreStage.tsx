@@ -277,9 +277,9 @@ export default function ExploreStage() {
         else if (!near && covered(belowTop).length === 0) below = true;
       }
       p.classList.toggle("px-explore__prompt--below", below);
-      p.style.transform = below
-        ? `translate(${x}px, ${belowTop}px) translate(-50%, 0)`
-        : `translate(${x}px, ${bottomAt}px) translate(-50%, -100%)`;
+      // 對齊螢幕的實際像素：落在半格上字會糊，電腦第一次畫到時畫面還會停約 0.3 秒
+      const snap = (v: number) => Math.round(v * f.dpr) / f.dpr;
+      p.style.transform = `translate(${snap(x - pw / 2)}px, ${snap(below ? belowTop : bottomAt - ph)}px)`;
       // 提示被畫面邊緣推開時，尖角還是對著那個東西
       const tip = Math.max(12, Math.min(p.offsetWidth - 12, (tx - cam) * k - (x - p.offsetWidth / 2)));
       p.style.setProperty("--tip", `${Math.round(tip)}px`);
