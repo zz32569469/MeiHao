@@ -1,9 +1,9 @@
-// 工作室：五個可以點的物件。畫布、設計稿、電腦螢幕上的畫，就是各自場景的即時畫面。由產生程式轉出來，不要直接改。
+// 工作室：五個可以點的物件。畫布、設計稿、電腦螢幕上的畫、書架那本日誌的書頁，就是各自場景的即時畫面。由產生程式轉出來，不要直接改。
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import * as THREE from "three";
 
-export function buildRoom(kit, { townPainting, planSheet, monitor }) {
-const { C, LED, NIGHT, S, makeWorld, drawTex, flat } = kit;
+export function buildRoom(kit, { townPainting, planSheet, monitor, bookPages }) {
+const { C, LED, NIGHT, S, makeWorld, drawTex, flat, painted } = kit;
 const RX = 3.6, RY = 3.05, RH = 2.0;
 const w = makeWorld({ look: [0.5, 0.23, 0], az: 45, el: 30, spots: { alice: 'ALICe', works: '作品集', blog: '冒險日誌', room: '時光屋', about: '關於我' }, window: true });
 const { scene, SPOTS, WIN, mat, add, box, cyl, group, lamp, blocked } = w;
@@ -95,8 +95,10 @@ const shelfLed = [];
 // 最顯眼那本日誌：平常露一截綠書背，碰到就抽出來翻開
 const diary = group(0.08, BY + 0.55, 1.28); diary.visible = true;
 const diaryIn = group(0, 0, 0, 0, diary); box(0, -0.035, 0, 0.23, 0.062, 0.27, C.green, 'none', { g: diaryIn, spot: 'blog' }); box(0.23, -0.02, 0.17, 0.006, 0.034, 0.05, C.mustard, 'none', { g: diaryIn, spot: 'blog', cast: false }); box(0.2, -0.012, -0.06, 0.012, 0.022, 0.08, C.red, 'none', { g: diaryIn, spot: 'blog', cast: false });
-const pageTex = drawTex(30, 18, (g) => { const R = (c, x, y, w, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; R('#3f7a5c', 0, 0, 30, 18); R('#f8f2e2', 1, 1, 28, 16); R('#d9cdb4', 14, 1, 2, 16); for (let i = 0; i < 5; i++) R('#9b9184', 3, 4 + i * 2, 9 - (i % 3) * 2); R('#8fbf68', 18, 8, 9, 5); R('#a9d3e6', 18, 4, 9, 4); R('#a84a3c', 21, 6, 4, 2); R('#e8d2a0', 21, 8, 4, 3); });
-const openBook = group(0.52, BY + 0.5, 1.4, -45); { const p = add(new THREE.PlaneGeometry(0.56, 0.34), new THREE.MeshBasicMaterial({ map: pageTex, color: NIGHT ? 0xd0c4c8 : 0xffffff }), 0, 0, 0, { g: openBook, spot: 'blog', cast: false }); p.rotation.x = -0.25; p.receiveShadow = false; }
+const openBook = group(0.52, BY + 0.5, 1.4, -45), tilt = group(0, 0, 0, 0, openBook), coverL = group(0, 0, 0, 0, tilt); tilt.rotation.x = -0.25;   // 攤開的兩頁就是立體書場景從正上方看的畫面；翻開時分成左右兩片
+const pageMat = painted(new THREE.MeshBasicMaterial({ map: bookPages.tex })), leaf = (w, u0, u1, x, g) => { const q = new THREE.PlaneGeometry(w, 0.34), uv = q.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, u0 + (u1 - u0) * uv.getX(i)); const p = add(q, pageMat, x, 0, 0, { g, spot: 'blog', cast: false }); p.receiveShadow = false; return p; };
+const pages = add(new THREE.PlaneGeometry(0.56, 0.34), new THREE.MeshBasicMaterial({ map: bookPages.tex }), 0, 0, 0, { g: tilt, spot: 'blog', cast: false }), halfR = leaf(0.28, 0.5, 1, 0.14, tilt), halfL = leaf(0.28, 0, 0.5, -0.14, coverL); pages.receiveShadow = false;
+const cover = box(-0.285, 0.004, -0.175, 0.285, 0.014, 0.35, C.green, 'none', { g: coverL, spot: 'blog', cast: false }), badge = box(-0.2, -0.004, -0.02, 0.11, 0.008, 0.09, C.mustard, 'none', { g: coverL, spot: 'blog', cast: false });
 
 // ---- 時鐘＋相框 = 時光屋（左牆，窗和書架中間）--------------------------------------------------------------------
 box(0, 1.27, 0.84, 0.014, 0.53, 1.06, C.green, 'none', { spot: 'room', cast: false }); box(0, 1.265, 0.84, 0.018, 0.012, 1.06, C.ink, 'none', { spot: 'room', cast: false });   // 同一塊深綠背板，看得出是一組
@@ -122,7 +124,7 @@ const part = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))); let clock
 const ACT = {
   alice(v) { monitor.redraw(v); scr2.redraw(v); pcLed.visible = v <= 0 || v >= 1 || Math.floor(v * 9) % 2 === 0; mon.scale.setScalar(1 + 0.06 * pop(v)); monLight.intensity = (NIGHT ? 0.8 : 0) + v * (NIGHT ? 2.0 : 1.2); },
   works(v) { paint.redraw(v); canvasG.position.y = 0.64 + 0.07 * Math.sin(Math.PI * Math.min(1, v * 2)); canvasG.rotation.z = 0.05 * Math.sin(v * Math.PI * 3) * (1 - v); },
-  blog(v) { shelfLed.forEach((l, i) => { const on = v * 5 > 4 - i; l.scale.y = on && v > 0 ? 2.2 : 1; }); shelfLight.forEach((l, i) => { l.intensity = v * 5 > i + 1 ? 2.1 : 1.1; }); const a = Math.min(1, v / 0.45), b = Math.max(0, (v - 0.4) / 0.6); diaryIn.position.x = 0.3 * ease(a); diaryIn.visible = b <= 0; openBook.visible = b > 0; openBook.scale.set(Math.max(0.15, pop(b)), 0.7 + 0.3 * b, 1); },
+  blog(v) { shelfLed.forEach((l, i) => { const on = v * 5 > 4 - i; l.scale.y = on && v > 0 ? 2.2 : 1; }); shelfLight.forEach((l, i) => { l.intensity = v * 5 > i + 1 ? 2.1 : 1.1; }); const a = Math.min(1, v / 0.45), b = Math.max(0, (v - 0.4) / 0.6); diaryIn.position.x = 0.3 * ease(a); diaryIn.visible = b <= 0; openBook.visible = b > 0; openBook.position.x = 0.42 + 0.1 * ease(Math.min(1, b * 1.6)); const flat = b >= 1, o = ease(Math.max(0, (b - 0.12) / 0.88)); pages.visible = flat; halfR.visible = coverL.visible = !flat; coverL.rotation.y = Math.PI * (1 - o); coverL.position.z = 0.006 * (1 - o); },
   room(v) { const k = ease(v); clockT = v; hand[0].rotation.x = -1.05 + k * Math.PI * 2; hand[1].rotation.x = 0.6 + k * Math.PI * 6; clock.position.x = 0.02 + 0.12 * pop(v); clock.scale.setScalar(1 + 0.34 * pop(v)); photos.forEach((t) => t.redraw(v <= 0 ? 0 : v < 0.5 ? 1 : 2)); },
   about(v) { planSheet.redraw(v); const k = part(v, 0.08, 0.92), up = Math.sin(Math.PI * Math.min(1, v * 1.02)); pen.position.set(v <= 0 || v >= 1 ? 0.24 : -0.3 + 0.6 * k, v <= 0 || v >= 1 ? -0.5 : -0.3 + 0.2 * Math.sin(k * Math.PI * 7), 0.035 + 0.05 * up); sheetG.rotation.x = -0.05 * up; },   // 筆把剩下的線畫完；做完回到原位，轉場才接得上
 };
@@ -130,6 +132,6 @@ for (const k in ACT) ACT[k](0);
 w.setAct(ACT);
 w.girl = { home: [1.27, 1.72, 1], places: { alice: [1.15, 1.3, 1], works: [1.72, 1.45, 1], blog: [0.95, 2.3, -1], room: [0.75, 1.55, -1], about: [3.0, 0.9, 1] }, around: { at: [1.66, 1.02], r: 0.34, via: [1.9, 1.45] } };
 // 走近的時候把擋在前面的收掉：藍圖＝畫架縮小；螢幕＝椅子滑開。她先走進去（變成那一頭的顏色）
-const DYE = { about: NIGHT ? 0x17303c : 0x356a86, alice: 0xcff7e8 }; w.clear = (v, id) => { if (DYE[id]) w.uDye?.value.set(DYE[id]); chair.position.x = 1.66 + (id === 'alice' ? 0.62 * v : 0); if (id === 'alice') v = Math.min(1, v * 1.6); easel.visible = v < 1; easel.scale.setScalar(Math.max(0.01, 1 - v * v)); if (w.uShow) { w.uShow.value = 1 - v; w.showGirl(v < 1); } };
-return Object.assign(w, { picture, PIC, plan, PLANPIC, screen });
+const DYE = { about: NIGHT ? 0x17303c : 0x356a86, alice: 0xcff7e8, blog: NIGHT ? 0xb9ae97 : 0xf6efdd }; w.clear = (v, id) => { if (DYE[id]) w.uDye?.value.set(DYE[id]); chair.position.x = 1.66 + (id === 'alice' ? 0.62 * v : 0); if (id === 'alice') v = Math.min(1, v * 1.6); easel.visible = v < 1; easel.scale.setScalar(Math.max(0.01, 1 - v * v)); if (w.uShow) { w.uShow.value = 1 - v; w.showGirl(v < 1); } };
+return Object.assign(w, { picture, PIC, plan, PLANPIC, screen, pages });
 }

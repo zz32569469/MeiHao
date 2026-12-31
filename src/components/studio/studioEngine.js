@@ -7,6 +7,7 @@ import { buildRoom } from "./scenes/room";
 import { PAINT, buildTown } from "./scenes/town";
 import { PLAN, buildMe } from "./scenes/me";
 import { PIXELS, buildAlice } from "./scenes/alice";
+import { PAGE, buildBook } from "./scenes/book";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), part = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
 const io = (v) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
@@ -14,19 +15,19 @@ const io = (v) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
 /**
  * @param {{
  *   canvas: HTMLCanvasElement, box: HTMLElement, night: boolean, calm: boolean, base: string,
- *   start?: string | null, scene?: string | null, works?: string[],
+ *   start?: string | null, scene?: string | null, works?: string[], posts?: { slug: string, title: string }[],
  *   onSelect?: (id: string | null, at: { x: number, y: number, below: boolean } | null, scene: string | null) => void,
  *   onOpen?: (id: string, scene: string | null) => void,
  *   onMiss?: (scene: string | null) => void,
  *   onReady?: () => void,
  * }} options
  */
-export function createStudio({ canvas, box: frame, night, calm: CALM, base, start, scene: first, works, onSelect, onOpen, onMiss, onReady }) {
+export function createStudio({ canvas, box: frame, night, calm: CALM, base, start, scene: first, works, posts, onSelect, onOpen, onMiss, onReady }) {
 const kit = createKit({ canvas, night, calm: CALM, base }), { S, addGirl, compose, makeSet, painted, paintingOf, renderWorld, renderer, screenOf, sheets } = kit;
 let dead = false;
 
 // ---- 每個世界、每個場景的轉場（秒）；covered＝畫面蓋滿、可以換網址的那一刻 ---------------------------------------------------
-const setA = makeSet(), setB = makeSet(), town = buildTown(kit, { works }), me = buildMe(kit), inside = buildAlice(kit);
+const setA = makeSet(), setB = makeSet(), town = buildTown(kit, { works }), me = buildMe(kit), inside = buildAlice(kit), book = buildBook(kit, posts && { posts: posts.map((p) => p.slug), names: Object.fromEntries(posts.map((p) => [p.slug, p.title])) });
 const scene = (o) => { const set = makeSet(), R = o.PIC.w / o.PIC.h, sc = { ...o, size: (px) => set.size(px, Math.round(px / R)), view: (px) => ({ az: o.P.az, el: o.P.el, look: o.P.look, scale: px / o.P.w, shift: [0, 0] }), set, full: Math.round(o.P.w * S) }; sc.flat(); sc.paint = o.screen ? screenOf(o.w, sc.size(o.small), sc.view(o.small)) : paintingOf(o.w, sc.size(o.small), sc.view(o.small), o.modes, o.rest); sc.stand(1, 1); return sc; };
 const SC = {
   works: scene({ w: town, P: PAINT, PIC: { w: 0.73, h: 0.61 }, small: 64, modes: [1, 2], mode: 1, kind: 0, IN: 1.45, OUT: 0.9, covered: 1.0, flat() {}, stand() {},
@@ -35,9 +36,11 @@ const SC = {
     keys: (t, dir) => (dir > 0 ? { push: part(t, 0, 0.5), spread: part(t, 0.44, 0.82), rise: part(t, 0.7, 1.3), dry: part(t, 1.08, 1.52), girl: part(t, 1.35, 1.6) } : { push: 1 - part(t, 0.5, 0.95), spread: 1 - part(t, 0.34, 0.56), rise: 1 - part(t, 0.06, 0.42), dry: 1 - part(t, 0, 0.22), girl: 1 - part(t, 0, 0.12) }) }),
   alice: scene({ w: inside, P: PIXELS, PIC: { w: 0.695, h: 0.395 }, small: 120, screen: true, off: [0.58, 1.18], mode: 3, kind: 2, IN: 1.9, OUT: 1.18, covered: 0.86, flat() { inside.rise(0); inside.beam(0); }, stand(rise, v) { inside.rise(rise); inside.beam(v); },
     keys: (t, dir) => (dir > 0 ? { push: part(t, 0, 0.5), spread: part(t, 0.42, 0.86), rise: part(t, 0.72, 1.45), dry: part(t, 1.28, 1.9), girl: part(t, 1.48, 1.76) } : { push: 1 - part(t, 0.64, 1.14), spread: 1 - part(t, 0, 0.62), rise: 1, dry: 1, girl: 1 }) }),
+  blog: scene({ w: book, P: PAGE, PIC: { w: 0.56, h: 0.34 }, small: 90, modes: [3, 3], hold: true, mode: 3, kind: 4, IN: 1.85, OUT: 1.45, covered: 1.02, flat() { book.rise(0); }, stand(rise) { book.rise(rise); },
+    keys: (t, dir) => (dir > 0 ? { push: part(t, 0, 0.5), spread: part(t, 0.4, 1.02), rise: part(t, 0.86, 1.62), dry: 1, girl: part(t, 1.55, 1.8), act: 1 } : { push: 1 - part(t, 0.62, 1.12), spread: 1 - part(t, 0.26, 0.74), rise: 1 - part(t, 0, 0.34), dry: 1, girl: 1 - part(t, 0, 0.12), act: 1 - part(t, 1.08, 1.42) }) }),
 };
-const room = buildRoom(kit, { townPainting: SC.works.paint, planSheet: SC.about.paint, monitor: SC.alice.paint }), WORLD = { room, works: town, about: me, alice: inside };
-SC.works.pic = room.picture; SC.about.pic = room.plan; SC.alice.pic = room.screen; room.scene.updateMatrixWorld(true);
+const room = buildRoom(kit, { townPainting: SC.works.paint, planSheet: SC.about.paint, monitor: SC.alice.paint, bookPages: SC.blog.paint }), WORLD = { room, works: town, about: me, alice: inside, blog: book };
+SC.works.pic = room.picture; SC.about.pic = room.plan; SC.alice.pic = room.screen; SC.blog.pic = room.pages; room.scene.updateMatrixWorld(true);
 for (const sc of Object.values(SC)) { painted(sc.pic.material); sc.c = sc.pic.getWorldPosition(new THREE.Vector3()); const n = sc.pic.getWorldDirection(new THREE.Vector3()); sc.FRONT = { az: Math.atan2(n.x, n.z) * 180 / Math.PI, el: Math.asin(n.y) * 180 / Math.PI, scale: S * sc.P.w / sc.PIC.w }; sc.HALF = [sc.PIC.w * sc.FRONT.scale / 2, sc.PIC.h * sc.FRONT.scale / 2]; }   // 牆上那張剛好和場景一樣大（1 格對 1 格）
 
 let W = 0, H = 0, K = 1, boxW = 0, boxH = 0, at = "room", tr = null, job = null, ready = false, want = SC[first] ? first : null;
@@ -46,7 +49,7 @@ const cur = () => WORLD[at], here = () => (at === "room" ? null : at);
 // ---- 轉場：任何時候再點一下就直接到終點；取消就從當下的位置退回房間 ---------------------------------------------------------
 function roomView(sc, p) { const k = io(p), v = room.view, scale = S * (sc.FRONT.scale / S) ** k; Object.assign(v, { az: mix(tr.az, sc.FRONT.az, k), el: mix(tr.el, sc.FRONT.el, k), scale }); v.look.copy(room.LOOK).sub(sc.c).multiplyScalar((1 - k) * S / scale).add(sc.c); }
 function sceneView(sc, p) { const k = io(p), v = sc.w.view; Object.assign(v, { az: mix(sc.P.az, v.az0, k), el: mix(sc.P.el, v.el0, k), scale: S }); v.look.lerpVectors(sc.P.look, sc.w.LOOK, k); }
-function applyTr() { const { sc, id, t, dir } = tr, q = Object.assign(tr, sc.keys(t, dir)); roomView(sc, q.push); if (id !== 'works') room.clear(part(q.push, 0, 0.38), id); sceneView(sc, q.rise); if (sc.w.uShow) { sc.w.uShow.value = q.girl; sc.w.showGirl(q.girl > 0); } }
+function applyTr() { const { sc, id, t, dir } = tr, q = Object.assign(tr, sc.keys(t, dir)); roomView(sc, q.push); if (id !== 'works') room.clear(part(q.push, 0, 0.38), id); if (sc.hold) room.ACT[id](tr.back ? part(t, 0, 0.3) : q.act); sceneView(sc, q.rise); if (sc.w.uShow) { sc.w.uShow.value = q.girl; sc.w.showGirl(q.girl > 0); } }
 function drawTr() {
   const { sc, push, spread, rise, dry } = tr, w = sc.w, solid = spread >= 1;
   if (!solid) { const px = sc.PIC.w * room.view.scale, n = push <= 0 ? 0 : px < 90 ? 128 : px < 200 ? 256 : sc.full; let m = sc.paint.tex; if (sc.off && tr.dir < 0) sc.paint.off(part(tr.t, ...sc.off)); else if (n) { const keep = { ...w.view }; Object.assign(w.view, sc.view(n)); sc.flat(); renderWorld(w, sc.size(n), sc.mode); Object.assign(w.view, keep); m = sc.set.out.texture; }

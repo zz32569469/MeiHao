@@ -186,10 +186,20 @@ const compScene = quad(CU, `varying vec2 vUv; uniform sampler2D tA, tB; uniform 
       vec2 o = abs(p) - mix(uRect.zw, full, wide ? vec2(k, j) : vec2(j, k)); float a1 = wide ? o.x : o.y, a2 = wide ? o.y : o.x;
       if (a1 <= 0.0 && a2 <= 0.0) c = vec4(b.rgb * (a1 > -4.0 && r > 0.0 ? 0.72 : 1.0), 1.0);
       else if (uWet > 0.0 && a2 <= 2.0 && a1 <= r) { float t = a1 / r; c = vec4(uInk[a2 > 0.0 || t < 0.06 || a1 > r - 1.0 ? 2 : (t < 0.3 ? 0 : (t < 0.62 ? 1 : (t < 0.8 ? 0 : 3)))], 1.0); } }
-    if (uWet >= 0.0 && uKind > 2.5) {   // 像關掉電視：畫面先縮回螢幕裡，壓成一條亮線，再縮成一個點
+    if (uWet >= 0.0 && uKind > 2.5 && uKind < 3.5) {   // 像關掉電視：畫面先縮回螢幕裡，壓成一條亮線，再縮成一個點
       float e = 1.0 - uWet, a0 = clamp(e / 0.44, 0.0, 1.0), a1 = clamp((e - 0.44) / 0.26, 0.0, 1.0), a2 = clamp((e - 0.72) / 0.28, 0.0, 1.0); a0 = a0 * a0 * (3.0 - 2.0 * a0); vec2 p = floor(vUv * uSize) + 0.5 - uRect.xy, h = mix(uSize * 0.5, uRect.zw, a0); h = vec2(mix(h.x, 1.5, a2 * a2), mix(h.y, 1.5, a1 * a1));
       c = vec4(a.rgb, a.a > 0.0 ? 1.0 : 0.0); if (abs(p.x) <= h.x && abs(p.y) <= h.y) c = vec4(mix(texture2D(tB, p / h * 0.5 + 0.5).rgb, uInk[3], a1 * a1), 1.0); else if (a0 < 1.0 && abs(p.x) <= h.x + 2.0 && abs(p.y) <= h.y + 2.0) c = vec4(uInk[1], 1.0); }
-    else if (uWet >= 0.0 && uKind > 1.5) {   // 螢幕上的像素一格一格往外長，每格先亮一下再變成地磚
+    if (uWet >= 0.0 && uKind > 3.5) {   // 翻書：右頁從外側掀起來，彎著翻過書脊，邊翻邊長大蓋過畫面，落到左邊；背面就是新的那一頁
+      vec2 p = floor(vUv * uSize) + 0.5 - uRect.xy, full = uSize * 0.5 + 2.0, r = uRect.zw, pt = vec2(0.0), hit = vec2(-1.0, 1.0); float k = uWet, tall = mix(r.y, full.y, smoothstep(0.0, 0.3, k)), z = 0.0, top = -1.0, far = 0.0, low = 0.0;
+      float L = mix(r.x, full.x * (1.0 + 1.1 * (1.0 - smoothstep(0.4, 1.0, k))), smoothstep(0.0, 0.42, k));
+      for (int i = 0; i < 28; i++) { float s = (float(i) + 0.5) / 28.0, a = 3.14159265 * clamp(k * 1.7 - 0.7 * (1.0 - s), 0.0, 1.0), x0 = pt.x * (1.0 + 0.3 * z), m0 = 1.0 + 0.3 * z; pt.x += L * cos(a) / 28.0; z += sin(a) / 28.0; float m1 = 1.0 + 0.3 * z, x1 = pt.x * m1, d = x1 - x0; far = max(far, x1); low = min(low, x1);
+        float q = abs(d) < 0.001 ? 0.0 : (p.x - x0) / d; if (q >= -0.01 && q <= 1.01 && z > top && abs(p.y) <= tall * mix(m0, m1, q)) { top = z; hit = vec2((float(i) + q) / 28.0, cos(a)); pt.y = mix(m0, m1, q); } }
+      float bend = sin(k * 3.14159265), reach = k > 0.25 ? full.x : far;
+      if (k <= 0.0) { if (abs(p.x) <= r.x && abs(p.y) <= r.y) c = vec4(texture2D(tB, vUv).rgb, 1.0); }
+      else { if (p.x > 0.0 && p.x < reach && abs(p.y) <= tall) c = vec4(texture2D(tB, vUv).rgb * (1.0 - 0.3 * bend * step(p.x, far + 16.0 * bend)), 1.0); else if (p.x <= 0.0 && p.x > low - 16.0 * bend && abs(p.y) <= tall && k > 0.3) c.rgb *= 0.72;
+        if (hit.x >= 0.0) { bool back = hit.y < 0.0; vec2 s = (back ? mix(r, full, smoothstep(0.5, 0.8, k)) : r) * vec2(back ? -hit.x : hit.x, p.y / (tall * pt.y)); vec3 q = texture2D(tB, (s + uRect.xy) / uSize).rgb;
+          c = vec4(hit.x * L > L - 3.0 && k < 1.0 ? uInk[1] : q * (back ? 0.72 - 0.28 * hit.y : 0.74 + 0.26 * hit.y), 1.0); } } }
+    else if (uWet >= 0.0 && uKind > 1.5 && uKind < 2.5) {   // 螢幕上的像素一格一格往外長，每格先亮一下再變成地磚
       vec4 b = texture2D(tB, vUv); vec2 p = floor(vUv * uSize) + 0.5 - uRect.xy, q = (p + uRect.zw) / uCell2, i = floor(q), f = abs(fract(q) - 0.5) * 2.0; vec2 o = max(vec2(0.0), abs((i + 0.5) * uCell2 - uRect.zw) - uRect.zw) / (uSize * 0.5 - uRect.zw + uCell2);
       float r = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453), k = clamp((uWet * 1.5 - max(o.x, o.y) * 0.95 - r * 0.3) / 0.22, 0.0, 1.0);
       if (max(abs(p.x) - uRect.z, abs(p.y) - uRect.w) <= 0.0) c = vec4(b.rgb, 1.0); else if (uWet > 0.0 && max(f.x, f.y) < k * 1.02) c = vec4(k < 0.55 ? uInk[3] : (k < 0.98 ? (r < 0.5 ? uInk[1] : uInk[2]) : b.rgb), 1.0); }
@@ -205,8 +215,8 @@ const compScene = quad(CU, `varying vec2 vUv; uniform sampler2D tA, tB; uniform 
     gl_FragColor = c;
     #include <colorspace_fragment>
   }`);
-const ROLL = (NIGHT ? [0x9db4ba, 0xc3d3d6, 0x10222b, 0x6f8a93] : [0xd3e2e6, 0xf3f8f9, 0x23485c, 0xa3bfca]).map((c) => new THREE.Color(c)), BRUSH = CU.uInk.value, GLOW = [0x2b7a66, 0x5fc7a4, 0x9ff0d4, 0xeafff7].map((c) => new THREE.Color(c)); for (const r of [ROLL, GLOW]) while (r.length < 6) r.push(r[0]);
-function compose(a, b, W, H, rect, wet, dry, kind = 0) { CU.uKind.value = kind; CU.uInk.value = kind > 1 ? GLOW : kind ? ROLL : BRUSH; if (rect) CU.uCell2.value = rect[2] * 2 / 23; CU.tA.value = a.out.texture; CU.tB.value = (b ?? a).out.texture; CU.uSize.value.set(W, H); if (rect) CU.uRect.value.set(...rect); CU.uWet.value = b ? wet : -1; CU.uDry.value = dry ?? 0; renderer.setRenderTarget(null); renderer.clear(); renderer.render(compScene, flatCam); }
+const ROLL = (NIGHT ? [0x9db4ba, 0xc3d3d6, 0x10222b, 0x6f8a93] : [0xd3e2e6, 0xf3f8f9, 0x23485c, 0xa3bfca]).map((c) => new THREE.Color(c)), BRUSH = CU.uInk.value, GLOW = [0x2b7a66, 0x5fc7a4, 0x9ff0d4, 0xeafff7].map((c) => new THREE.Color(c)), LEAF = (NIGHT ? [0xb9ae97, 0xcfc4aa] : [0xf6efdd, 0xfffaf0]).map((c) => new THREE.Color(c)); for (const r of [ROLL, GLOW, LEAF]) while (r.length < 6) r.push(r[0]);
+function compose(a, b, W, H, rect, wet, dry, kind = 0) { CU.uKind.value = kind; CU.uInk.value = kind > 3 ? LEAF : kind > 1 ? GLOW : kind ? ROLL : BRUSH; if (rect) CU.uCell2.value = rect[2] * 2 / 23; CU.tA.value = a.out.texture; CU.tB.value = (b ?? a).out.texture; CU.uSize.value.set(W, H); if (rect) CU.uRect.value.set(...rect); CU.uWet.value = b ? wet : -1; CU.uDry.value = dry ?? 0; renderer.setRenderTarget(null); renderer.clear(); renderer.render(compScene, flatCam); }
 
 // 把世界縮小畫一張，讀成畫布用的顏色
 const SRGB = Uint8Array.from({ length: 256 }, (_, i) => { const x = i / 255; return Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)); });
