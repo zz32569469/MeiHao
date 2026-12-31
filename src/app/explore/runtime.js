@@ -26,13 +26,13 @@ const FOOT_ROW = 119; // 精靈腳底在格子裡的列
 const HEAD_ROW = 7; // 精靈頭頂在格子裡的列
 
 // ---- 手感（px/s、px/s²）：起步、煞車都有一點重量，但不拖泥帶水 -------------------------------------------------
-const WALK_SPEED = 48; // 和走路精靈的步幅對得上，腳不會滑
-const RUN_SPEED = 120;
-const ACCEL_WALK = 260; // 0 → 走路約 0.18 秒
-const ACCEL_RUN = 360; // 0 → 跑步約 0.33 秒
-const DECEL = 300; // 放開：走路約 0.16 秒停、跑步約 0.4 秒滑停
+const WALK_SPEED = 80; // 走路圖一個循環（8 格）腳跨 80 px：速度 = 10 px × 每秒格數，腳才不會滑
+const RUN_SPEED = 160; // 跑步圖著地時每格約 20 px，每秒 8 格
+const ACCEL_WALK = 430; // 0 → 走路約 0.19 秒
+const ACCEL_RUN = 480; // 0 → 跑步約 0.33 秒
+const DECEL = 480; // 放開：走路約 0.17 秒停、跑步約 0.33 秒滑停
 const TURN_DECEL = 640; // 反方向：先煞住再轉身
-const RUN_SHEET_AT = 84; // 速度超過這個換跑步的圖
+const RUN_SHEET_AT = 110; // 速度超過這個換跑步的圖
 const TAP_RUN_DIST = 0.35; // 點的地方比畫面寬的這個比例還遠就用跑的
 const FOCUS_PAD = 16; // 門、細節的判定範圍左右各多這麼多（走到旁邊就出現提示，不用貼上去）
 
@@ -43,7 +43,7 @@ const CAM_FOLLOW = 3.2; // 每秒跟上的比例（越小越沉）
 
 // ---- ALICe 精靈（定案的走路、跑步、呼吸，左右各一張） ---------------------------------------------------------
 const SHEETS = {
-  walk: { file: "walk", w: 65, n: 8, fps: 6, speed: WALK_SPEED, steps: [0, 4], order: [0, 1, 2, 3, 4, 5, 6, 7] },
+  walk: { file: "walk", w: 65, n: 8, fps: 8, speed: WALK_SPEED, steps: [0, 4], order: [0, 1, 2, 3, 4, 5, 6, 7] },
   run: { file: "run", w: 96, n: 8, fps: 8, speed: RUN_SPEED, steps: [0, 4], order: [0, 1, 2, 3, 4, 5, 6, 7] },
   idle: { file: "breath", w: 58, n: 4, fps: 6, speed: 0, steps: [], order: [0, 0, 0, 0, 0, 0, 1, 3, 2, 2, 3, 1] },
 };
