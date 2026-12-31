@@ -120,7 +120,7 @@ let draws = 0;
 function draw() { if (!W || dead || !ready) return; draws++; if (tr) drawTr(); else { renderWorld(cur(), at === "room" ? setA : setB, SC[at]?.mode ?? 0); compose(at === "room" ? setA : setB, null, W, H); } placeName(); }
 function resize() {   // 整數倍放大（以裝置像素算），照外框大小；手機直向也放得下整間
   const dpr = devicePixelRatio || 1, dw = Math.round(frame.clientWidth * dpr), dh = Math.round(frame.clientHeight * dpr); if (!dw || !dh || dead) return;
-  boxW = frame.clientWidth; boxH = frame.clientHeight; K = Math.max(1, Math.floor(Math.min(dw / 372, dh / 345))); W = Math.ceil(dw / K); H = Math.ceil(dh / K); W += W % 2; H += H % 2; setA.size(W, H); setB.size(W, H);
+  boxW = frame.clientWidth; boxH = frame.clientHeight; K = Math.max(1, Math.floor(Math.min(dw / 360, dh / 345))); W = Math.ceil(dw / K); H = Math.ceil(dh / K); W += W % 2; H += H % 2; setA.size(W, H); setB.size(W, H);
   renderer.setSize(W, H, false); canvas.style.width = W * K / dpr + "px"; canvas.style.height = H * K / dpr + "px"; if (panel) aim(true); draw();
 }
 const px = () => K / (devicePixelRatio || 1);
