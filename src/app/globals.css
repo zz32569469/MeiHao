@@ -2441,6 +2441,10 @@ html.dark .px-studio[data-scene="room"] {
   .px-studio[data-scene] .px-studio__nav {
     width: min(400px, 40vw);
   }
+  /* 時光屋的年份牌在左下角：前兩顆各佔一排，不壓到它 */
+  .px-studio[data-scene="room"] .px-studio__nav li:nth-child(-n + 2) {
+    flex: 0 0 100%;
+  }
 }
 @media (min-width: 640px) and (max-height: 499px) {
   .px-studio {

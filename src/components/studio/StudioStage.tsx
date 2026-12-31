@@ -255,7 +255,7 @@ export default function StudioStage({ posts, children }: { posts: Stop[]; childr
     if (!box) return;
     const fit = () => {
       const dpr = window.devicePixelRatio || 1;
-      const k = Math.max(1, Math.floor(Math.min((box.clientWidth * dpr) / 372, (box.clientHeight * dpr) / 345)));
+      const k = Math.max(1, Math.floor(Math.min((box.clientWidth * dpr) / 360, (box.clientHeight * dpr) / 345)));
       box.style.setProperty("--still-w", `${(740 * k) / dpr}px`);
     };
     const ro = new ResizeObserver(fit);
