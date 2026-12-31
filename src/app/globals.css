@@ -244,38 +244,7 @@ html:not(.dark) .px-btn--primary:not(:hover) {
   border-color: var(--accent-strong);
 }
 
-/* ── 時光屋（240×180 像素房間，整數倍放大）──────── */
-.pixel-room {
-  position: relative;
-  flex: none;
-  /* 透明底：房間直接浮在網頁底色上，腳下一圈很淡的暗影 */
-  background: radial-gradient(ellipse 46% 26% at 50% 78%, rgb(0 0 0 / 0.35), transparent 70%);
-}
-/* 白天底色亮，橢圓影會和斜邊對不上：在最底下墊一張同樣的房間圖，影子沿著它的輪廓落
-   （會動的畫布每格重畫，影子放在不動的這層才不用跟著重算）。路徑要帶 basePath */
-html:not(.dark) .pixel-room {
-  background: none;
-}
-html:not(.dark) .pixel-room::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/MeiHao/room/day.png") center / 100% 100% no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 0 rgb(14 20 28 / 0.55)) drop-shadow(0 10px 10px rgb(14 20 28 / 0.45));
-}
-.pixel-room__layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-.pixel-room__layer[hidden],
-html:not(.dark) .pixel-room__still--night,
-.dark .pixel-room__still--day {
-  display: none;
-}
+/* ── 蓋在頁面上的小視窗（Email）─────────────── */
 .pixel-room__overlay {
   position: fixed;
   inset: 0;
@@ -285,33 +254,6 @@ html:not(.dark) .pixel-room__still--night,
   justify-content: center;
   padding: 16px;
   background: rgb(0 0 0 / 0.25);
-}
-/* 時光屋的家具內容：像 RPG 的對話框貼在畫面底部，房間還看得到 */
-.pixel-room__overlay--bottom {
-  align-items: flex-end;
-  /* 貼齊畫面底邊，背後壓暗一點：面板下面不再露出半行被切斷的字（有手勢列的手機留安全區） */
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgb(0 0 0 / 0.45);
-}
-.pixel-room__panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 640px;
-  max-height: 85vh;
-  overflow: hidden;
-}
-/* 標題列固定，內容這一塊自己捲 */
-.pixel-room__scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-/* 平常佔下面一半多、房間還看得到；矮的筆電（例 1280×720）一半放不下周邊清單，最多長到 480px（不超過 85%） */
-.pixel-room__overlay--bottom .pixel-room__panel {
-  max-width: 960px;
-  max-height: max(55dvh, min(85dvh, 480px));
 }
 /* 只有一行字的小面板（Email）：背後壓暗多一點，不和底下的卡片文字混在一起 */
 .pixel-room__overlay--dim {
@@ -1945,32 +1887,6 @@ dialog.px-dialog::backdrop {
   background: rgb(0 0 0 / 0.65);
 }
 
-/* 時光屋面板放不下時：底部從面板底色淡出，加一行「往下還有」（黏在面板捲動區的底邊，捲到底就收起） */
-.pixel-room__more {
-  flex: none;
-  margin: 8px 0 -8px;
-  padding-top: 6px;
-  border-top: 2px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-}
-.pixel-room__more[hidden] {
-  display: none;
-}
-/* 手機橫放這類矮螢幕：面板不蓋到上排（地圖、設定還看得到），剩下的在面板裡捲；
-   上排在矮螢幕約 56 高，面板貼到它下面、內距收小，扣網址列（例 740×310）時內容區也看得到兩三列 */
-@media (max-height: 499px) {
-  .pixel-room__overlay--bottom .pixel-room__panel {
-    max-height: calc(100dvh - 60px);
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-  .pixel-room__overlay--bottom .pixel-room__panel > :first-child {
-    margin-bottom: 8px;
-  }
-}
 /* 設定裡的燈城操作表 */
 .settings-keys summary {
   cursor: pointer;
@@ -2009,42 +1925,6 @@ dialog.px-dialog::backdrop {
   .game-showcase__tabs .px-btn {
     padding-left: 8px;
     padding-right: 8px;
-  }
-}
-/* 時光屋手機橫放：房間放左邊，說明、時間軸和家具按鈕排右邊，第一屏就看得到房間和按鈕
-   （房間大小在 PixelRoom 的 SIDE_MQ 用同一個條件算） */
-@media (max-height: 500px) and (orientation: landscape) {
-  .room-page {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    align-content: start;
-    gap: 8px 20px;
-  }
-  .room-gallery,
-  .pixel-room-wrap {
-    display: contents;
-  }
-  .room-page .pixel-room {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-  }
-  .room-page > p,
-  .room-page nav {
-    grid-column: 2;
-  }
-  .room-page nav[aria-label="房間裡的東西"] {
-    justify-content: flex-start;
-  }
-  /* 按鈕就在房間旁邊，說明也寫了「點家具逛逛」，這行提示省下來讓按鈕留在第一屏 */
-  .room-page nav[aria-label="房間裡的東西"] > p {
-    display: none;
-  }
-}
-/* 再窄一點（例 667 寬）右欄只放得下兩三顆：按鈕改排在房間和說明下面、橫跨兩欄 */
-@media (max-height: 500px) and (orientation: landscape) and (max-width: 719px) {
-  .room-page nav[aria-label="房間裡的東西"] {
-    grid-column: 1 / -1;
   }
 }
 /* 觸控裝置沒有鍵盤：上排和關閉鈕的 Esc、M 不顯示 */
@@ -2380,6 +2260,9 @@ html:not(.dark) .px-studio__still--night {
 .px-studio[data-scene="blog"] {
   background: #4c726d;
 }
+.px-studio[data-scene="room"] {
+  background: #b7a48f;
+}
 html.dark .px-studio[data-scene="works"] {
   background: #222e32;
 }
@@ -2391,6 +2274,9 @@ html.dark .px-studio[data-scene="alice"] {
 }
 html.dark .px-studio[data-scene="blog"] {
   background: #1b2a2c;
+}
+html.dark .px-studio[data-scene="room"] {
+  background: #2a2422;
 }
 .px-studio__name {
   position: absolute;

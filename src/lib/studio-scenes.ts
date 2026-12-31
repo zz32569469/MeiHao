@@ -1,7 +1,7 @@
 import { WORKS } from "./works";
 
 // 工作室裡走得進去的場景。id 對應 3D 引擎裡的物件；名稱用在名稱牌和按鈕上，文字內容寫在各自的頁面
-export type SceneId = "works" | "about" | "alice" | "blog";
+export type SceneId = "works" | "about" | "alice" | "blog" | "room";
 
 type Item = { id: string; name: string };
 type Scene = { title: string; hint: string; items: Item[] };
@@ -36,6 +36,16 @@ export const SCENES: Record<SceneId, Scene> = {
     title: "冒險日誌",
     hint: "點一站",
     items: [{ id: "all", name: "全部文章" }],
+  },
+  room: {
+    title: "時光屋",
+    hint: "點一件家具",
+    items: [
+      { id: "timeline", name: "房間時間軸" },
+      { id: "hobby", name: "興趣收藏" },
+      { id: "wip", name: "筆電" },
+      { id: "monitor", name: "外接螢幕" },
+    ],
   },
 };
 

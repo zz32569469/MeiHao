@@ -28,7 +28,7 @@ type Engine = {
   dispose: () => void;
   readonly moving: boolean;
 };
-type Label = { id: string; x: number; y: number; below?: boolean };
+type Label = { id: string; x: number; y: number; below?: boolean; pull?: boolean };
 
 type Stage = {
   /** 載入失敗，沒有 3D */
@@ -158,10 +158,10 @@ export default function StudioStage({ posts, children }: { posts: Stop[]; childr
           scene: placeRef.current,
           works: WORKS.map((w) => w.slug),
           posts,
-          onSelect: (id: string | null, at: Omit<Label, "id"> | null) => {
+          onSelect: (id: string | null, at: Omit<Label, "id"> | null, _scene: string | null, hint: "pull" | null) => {
             if (!readyRef.current) return;
             setCurrent(id);
-            setLabel(id && at ? { id, ...at } : null);
+            setLabel(id && at ? { id, ...at, pull: hint === "pull" } : null);
             // 打開著文字時改點別的東西：先收起來，她走到再打開新的
             setOpenedAt((o) => (o && o.id !== id ? null : o));
           },
@@ -305,7 +305,7 @@ export default function StudioStage({ posts, children }: { posts: Stop[]; childr
           )}
           {named && (
             <span className="px-map__plate px-studio__name" data-below={label.below || undefined} style={{ left: label.x, top: label.y }} aria-hidden="true">
-              {named.name}
+              {label.pull ? "往回拖指針" : named.name}
             </span>
           )}
         </div>
