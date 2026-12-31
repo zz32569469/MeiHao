@@ -83,7 +83,7 @@ export default function GameHud({
       </h1>
       <div className="px-hud__right">
         {children}
-        {!overlay && title !== "地圖" && (
+        {!overlay && title !== "地圖" && backHref !== "/map" && (
           <Link href="/map" className="px-btn">
             地圖
             <span className="px-hud__key">M</span>

@@ -181,61 +181,6 @@ img {
   font-size: 36px;
 }
 /* 自己排間距的標題（文章、列表）：Tailwind 的 mb-0 在 layer 裡壓不過這裡，所以用修飾 class */
-/* 作品集卡片：左邊是燈城壁龕裡那盞燈 */
-.works-card {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-.works-card__lamp {
-  flex: none;
-  width: 80px;
-  height: 120px;
-  border: 2px solid var(--accent-dim);
-}
-:root:not(.dark) .works-card__lamp {
-  border-color: var(--win-frame);
-}
-.works-card__lamp img {
-  display: block;
-  width: 80px;
-  height: 120px;
-  image-rendering: pixelated;
-}
-html.dark .works-card__lamp-day,
-html:not(.dark) .works-card__lamp-night {
-  display: none !important;
-}
-/* 手機直放：文字繞著燈排、按鈕排到燈下面用整寬，不擠成一行七個字、按鈕不折兩列 */
-@media (max-width: 479px) {
-  .works-card {
-    display: block;
-  }
-  .works-card::after {
-    content: "";
-    display: block;
-    clear: both;
-  }
-  .works-card__lamp {
-    float: left;
-    margin: 0 12px 12px 0;
-  }
-  /* 標題旁邊只剩燈右邊的窄欄：年份一律放在標題下面，每張卡一樣 */
-  .works-card > div > :first-child {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .works-card > div {
-    display: block;
-  }
-  .works-card > div > * + * {
-    margin-top: 16px;
-  }
-  /* 燈旁邊只放標題和年份；簡介和按鈕都從燈下面整寬開始，不會第一行夾在燈旁邊 */
-  .works-card > div > :nth-child(2) {
-    clear: both;
-  }
-}
 .px-window__title--flush {
   margin-bottom: 0;
 }
@@ -2102,19 +2047,6 @@ dialog.px-dialog::backdrop {
     grid-column: 1 / -1;
   }
 }
-/* ALICe 頁手機橫放：圖放左邊、介紹排在右邊，第一屏就看得到她是誰 */
-@media (max-height: 500px) and (orientation: landscape) {
-  .alice-intro {
-    display: grid;
-    grid-template-columns: 48% 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-  .alice-intro__portrait {
-    margin-bottom: 0 !important;
-  }
-}
-
 /* 觸控裝置沒有鍵盤：上排和關閉鈕的 Esc、M 不顯示 */
 @media (hover: none) and (pointer: coarse) {
   .px-hud__key,
@@ -2282,16 +2214,6 @@ dialog.px-dialog::backdrop {
   .px-window__title--lg {
     text-wrap: balance;
   }
-  /* 作品卡：標題縮一級，不超出外框；三顆按鈕排一列 */
-  .works-card .px-window__title--lg {
-    font-size: 24px;
-  }
-  .works-card .px-btn {
-    padding-inline: 8px;
-  }
-  .works-card .px-btn + .px-btn {
-    margin-left: -4px;
-  }
   /* 設定視窗收緊，「關閉」不用捲就按得到 */
   .px-window.px-dialog {
     max-height: calc(100dvh - 16px);
@@ -2393,30 +2315,31 @@ dialog.px-dialog::backdrop {
 /* ── 地圖頁的 3D 工作室 ────────────────────── */
 /* 一屏放完：房間吃滿狀態列以下的高度，地點按鈕疊在房間左下的空角；直向時排在房間下面 */
 .px-studio {
+  position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   height: 100dvh;
   min-height: 420px;
   overflow: hidden;
 }
 .px-studio .px-hud {
   position: relative;
+  z-index: 5;
   margin-bottom: 0;
   background: none;
   border: 0;
   box-shadow: none;
+  pointer-events: none;
 }
-.px-studio__main {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+.px-studio .px-hud .px-btn,
+.px-studio .px-hud .px-dialog {
+  pointer-events: auto;
 }
+/* 畫布鋪滿整頁：進場景時底色也要跟著換，不能留一圈 */
 .px-studio__box {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 .px-studio__canvas {
@@ -2431,14 +2354,52 @@ dialog.px-dialog::backdrop {
 .px-studio__box[data-live] .px-studio__canvas {
   opacity: 1;
 }
+/* 3D 還沒好、或不能用 3D 時的靜態圖；四周補上同一個底色 */
+.px-studio__still {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--still-w, 740px);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+html.dark .px-studio__still--day,
+html:not(.dark) .px-studio__still--night {
+  display: none;
+}
+.px-studio[data-scene="works"] {
+  background: #e3e8e4;
+}
+.px-studio[data-scene="about"] {
+  background: #356a86;
+}
+.px-studio[data-scene="alice"] {
+  background: #2e7562;
+}
+html.dark .px-studio[data-scene="works"] {
+  background: #222e32;
+}
+html.dark .px-studio[data-scene="about"] {
+  background: #16323d;
+}
+html.dark .px-studio[data-scene="alice"] {
+  background: #0d322a;
+}
 .px-studio__name {
   position: absolute;
   transform: translate(-50%, -100%);
   font-size: 24px;
   pointer-events: none;
 }
+.px-studio__name[data-below] {
+  transform: translate(-50%, 0);
+}
 .px-studio__nav {
+  position: relative;
+  z-index: 4;
   padding: 8px 16px 16px;
+  pointer-events: none;
 }
 .px-studio__nav ul {
   display: flex;
@@ -2446,45 +2407,149 @@ dialog.px-dialog::backdrop {
   justify-content: center;
   gap: 8px;
 }
+.px-studio__nav li {
+  pointer-events: auto;
+}
 .px-studio__hint {
   margin-bottom: 8px;
   color: var(--muted);
   text-align: center;
 }
-/* 寬螢幕、手機橫放：狀態列和按鈕疊在房間四周的空角，房間用滿整個高度 */
-@media (min-width: 1200px), (min-width: 640px) and (max-height: 499px) {
-  .px-studio .px-hud {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 5;
-    pointer-events: none;
+/* 場景的底色每個都不同：提示墊一塊底，才看得清楚 */
+.px-studio__hint--plate {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 2px 12px;
+  background: var(--win-bg);
+  color: var(--ink);
+}
+/* 轉場中只看畫面；打開文字時，下面那排按鈕先收起來 */
+.px-studio[data-busy] :is(.px-hud, .px-studio__nav),
+.px-studio[data-open] .px-studio__nav {
+  visibility: hidden;
+}
+/* 場景裡的頁名只給螢幕報讀和鍵盤焦點 */
+.px-studio[data-scene] .px-hud__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* 場景裡打開的文字：寬的畫面在右邊，直的在下面（和 3D 引擎讓出的位置一致：45%、最多 468px；下面 54%） */
+.px-scene__panel {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 0 auto;
+  display: none;
+  width: min(468px, 45%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 2px solid var(--win-frame);
+  background: var(--win-bg);
+  color: var(--ink);
+}
+.px-scene__panel[data-on] {
+  display: block;
+  animation: px-scene-open 0.2s steps(5) backwards;
+}
+@keyframes px-scene-open {
+  from {
+    clip-path: inset(0 0 0 100%);
   }
-  .px-studio .px-hud .px-btn,
-  .px-studio .px-hud .px-dialog {
-    pointer-events: auto;
+}
+.reduce-motion .px-scene__panel[data-on] {
+  animation: none;
+}
+.px-scene__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 12px 12px 24px;
+  background: var(--win-bg);
+}
+.px-scene__head h2 {
+  outline: none;
+}
+.px-scene__close {
+  flex: none;
+  margin-left: auto;
+}
+.px-scene__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 24px 28px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .px-scene__panel {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 54%;
+    border-left: 0;
+    border-top: 2px solid var(--win-frame);
   }
+  .px-scene__head {
+    padding: 8px 8px 8px 16px;
+  }
+  .px-scene__body {
+    padding: 4px 16px 24px;
+  }
+  @keyframes px-scene-open {
+    from {
+      clip-path: inset(100% 0 0);
+    }
+  }
+}
+/* 只有靜態圖時，也把圖移到空的那一邊 */
+@media (min-aspect-ratio: 1/1) {
+  .px-studio[data-open] .px-studio__still {
+    left: calc(50% - min(234px, 22.5%));
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .px-studio[data-open] .px-studio__still {
+    top: 25%;
+  }
+}
+
+/* 橫的畫面：狀態列和按鈕疊在房間四周的空角 */
+@media (min-width: 1200px), (min-width: 640px) and (min-aspect-ratio: 1/1) {
   .px-studio .px-hud__title {
-    visibility: hidden;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .px-studio__nav {
-    position: absolute;
-    left: 0;
-    bottom: 0;
     width: min(400px, 34vw);
   }
   .px-studio__nav ul {
     justify-content: flex-start;
   }
   .px-studio__hint {
+    margin-inline: 0;
     text-align: left;
+  }
+}
+/* 橫的平板：房間靠近左邊，提示墊一塊底才看得清楚 */
+@media (min-width: 640px) and (max-width: 1199px) and (min-aspect-ratio: 1/1) {
+  .px-studio__hint {
+    width: fit-content;
+    padding: 2px 12px;
+    background: var(--win-bg);
+    color: var(--ink);
   }
 }
 @media (min-width: 640px) and (max-height: 499px) {
   .px-studio {
-    min-height: 345px;
+    min-height: 0;
   }
   .px-studio__nav {
-    width: auto;
+    width: fit-content;
     padding: 0 0 8px 12px;
   }
   .px-studio__nav ul {
