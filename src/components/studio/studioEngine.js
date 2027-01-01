@@ -141,9 +141,9 @@ let sel = null, goal = null, reached = null, wait = 0;
 function select(k) { if (dead || k === sel) return; const w = cur(); if (k && (tr || !w.SPOTS[k])) return; sel = k; reached = null; w.sel = k; for (const n in w.SPOTS) w.SPOTS[n].on = n === k; canvas.style.cursor = k ? "pointer" : ""; if (CALM) for (const n in w.SPOTS) { w.SPOTS[n].t = n === k ? 1 : 0; w.ACT[n](w.SPOTS[n].t); } kick(); }
 const cancel = () => { goal = null; };
 // 點一下：物件先有反應，她走過去；反應做完就開，走到一半再點一次就直接開
-function walkTo(k) { cancel(); if (!cur().SPOTS[k]) return arriveAt(k); select(k); reached = null; if (CALM) return arriveAt(k); goal = k; wait = 0; const w = cur(); w.goTo?.(k, w.girl.act?.[k] ? () => { w.me.play = 0; } : null); kick(); }
+function walkTo(k) { cancel(); if (!cur().SPOTS[k]) return arriveAt(k); select(k); reached = null; const w = cur(), act = w.girl.act?.[k] ? () => w.doAct(k) : null; if (CALM) { if (at !== "room") w.goTo?.(k, act); return arriveAt(k); } goal = k; wait = 0; w.goTo?.(k, act); kick(); }
 function arriveAt(k) {
-  cancel(); const w = cur(); if (at !== "room") { w.finishWalk?.(); draw(); onOpen?.(k, here()); return; }
+  cancel(); const w = cur(); if (at !== "room") { w.finishWalk?.(1); draw(); onOpen?.(k, here()); return; }
   if (!job) { w.finishWalk?.(); draw(); reached = k; onOpen?.(k, null); return; }
   if (FROM[k]) return go(FROM[k]); w.finishWalk?.(); draw(); const j = job; drop(); j.onCovered?.(); j.onDone?.();
 }
