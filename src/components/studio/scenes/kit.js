@@ -140,9 +140,9 @@ w.stepWalk = (dt) => {
 }
 
 // ---- 後製：1px 輪廓、內折線、選到的物件加亮邊；小鎮多了紙（沒畫到的地方）和鉛筆稿 -----------------------------------------------------
-const mk = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+const mk = (colorSpace = THREE.NoColorSpace) => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, colorSpace });   // 顏色的那幾張存成 sRGB：存線性的話暗色只剩幾階，深褐會變灰
 const sets = [];
-function makeSet() { const s = { rt: mk(), rtN: mk(), rtM: mk(), out: mk(), W: 0, H: 0 }; s.rt.depthTexture = new THREE.DepthTexture(4, 4); s.size = (W, H) => { if (s.W === W && s.H === H) return s; s.W = W; s.H = H; for (const r of [s.rt, s.rtN, s.rtM, s.out]) r.setSize(W, H); return s; }; sets.push(s); return s; }
+function makeSet() { const s = { rt: mk(THREE.SRGBColorSpace), rtN: mk(), rtM: mk(), out: mk(THREE.SRGBColorSpace), W: 0, H: 0 }; s.rt.depthTexture = new THREE.DepthTexture(4, 4); s.size = (W, H) => { if (s.W === W && s.H === H) return s; s.W = W; s.H = H; for (const r of [s.rt, s.rtN, s.rtM, s.out]) r.setSize(W, H); return s; }; sets.push(s); return s; }
 const normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }), white = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
 const PU = { tC: { value: null }, tD: { value: null }, tN: { value: null }, tM: { value: null }, uPx: { value: new THREE.Vector2() }, uL: { value: new THREE.Vector3() }, uNight: { value: NIGHT ? 1 : 0 }, uSel: { value: 0 }, uPaper: { value: new THREE.Color() }, uPencil: { value: new THREE.Color() }, uMode: { value: 0 }, uFill: { value: 1 }, uGrid: { value: new THREE.Color() }, uCam: { value: new THREE.Vector4() }, uLook: { value: new THREE.Vector3() }, uCell: { value: 0.31 } };
 const quad = (uniforms, fragmentShader) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader })), s = new THREE.Scene(); m.frustumCulled = false; s.add(m); return s; };
@@ -158,7 +158,7 @@ const postScene = quad(PU, `varying vec2 vUv; uniform sampler2D tC, tD, tN, tM; 
       else if (!paint) for (int i = 0; i < 4; i += 3) { vec3 nn = texture2D(tN, vUv + dir(i)).xyz * 2.0 - 1.0; if (dot(n, nn) < 0.75 && abs(texture2D(tD, vUv + dir(i)).r - d) < 0.0016) { c.rgb *= dot(n, uL) > dot(nn, uL) ? 1.1 : 0.86; line = 0.7; break; } }
       else if (sketch) { vec4 a = texture2D(tC, vUv + dir(0)), b = texture2D(tC, vUv + dir(3)); if (a.a == 0.0 || b.a == 0.0 || distance(a.rgb, c.rgb) > 0.16 || distance(b.rgb, c.rgb) > 0.16) line = 0.45; } }
     float who = texture2D(tN, vUv).a; if (uSel > 0.5 && texture2D(tM, vUv).a < 0.5 && !(who > 0.3 && who < 0.7)) { float m = 0.0; for (int i = 0; i < 4; i++) if (c.a == 0.0 || d > texture2D(tD, vUv + dir(i)).r - 0.0008) m = max(m, texture2D(tM, vUv + dir(i)).a); if (m > 0.5) c = vec4(0.42, 0.93, 0.74, 1.0); }
-    if (uNight > 0.5 && c.a > 0.0 && !paint) { float l = dot(c.rgb, vec3(0.3, 0.55, 0.15)); if (!(c.r > c.b * 1.5 && l > 0.16) && l < 0.6) c.rgb = mix(c.rgb, vec3(l) * vec3(0.88, 1.0, 1.12), 0.3); }
+    if (uNight > 0.5 && c.a > 0.0 && !paint && !(who > 0.3 && who < 0.7)) { float l = dot(c.rgb, vec3(0.3, 0.55, 0.15)); if (!(c.r > c.b * 1.5 && l > 0.16) && l < 0.6) c.rgb = mix(c.rgb, vec3(l) * vec3(0.88, 1.0, 1.12), 0.3); }
     if (blue) { vec2 g = floor(onPaper(vUv) / uCell), gx = floor(onPaper(vUv - vec2(uPx.x, 0.0)) / uCell), gy = floor(onPaper(vUv - vec2(0.0, uPx.y)) / uCell);   // 藍圖：格線跟著紙躺平；掃描線以下是實物、以上是線稿
       if (c.a == 0.0) { gl_FragColor = vec4(uCell > 0.0 && (g != gx || g != gy) ? uGrid : uPaper, 0.5); return; }
       vec3 p = at(vUv, 0.1 + d * 39.9 - 20.0); float h = p.y + 0.22 * length(p.xz - vec2(1.7, 1.45)) - mix(-0.35, 2.75, uFill);
@@ -242,19 +242,18 @@ const ROLL = (NIGHT ? [0x9db4ba, 0xc3d3d6, 0x10222b, 0x6f8a93] : [0xd3e2e6, 0xf3
 function compose(a, b, W, H, rect, wet, dry, kind = 0, cell) { CU.uKind.value = kind; CU.uInk.value = kind > 4 ? DIALS : kind > 3 ? LEAF : kind > 1 ? GLOW : kind ? ROLL : BRUSH; if (rect) CU.uCell2.value = cell ?? rect[2] * 2 / 23; CU.tA.value = a.out.texture; CU.tB.value = (b ?? a).out.texture; CU.uSize.value.set(W, H); if (rect) CU.uRect.value.set(...rect); CU.uWet.value = b ? wet : -1; CU.uDry.value = dry ?? 0; renderer.setRenderTarget(null); renderer.clear(); renderer.render(compScene, flatCam); }
 
 // 把世界縮小畫一張，讀成畫布用的顏色
-const SRGB = Uint8Array.from({ length: 256 }, (_, i) => { const x = i / 255; return Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)); });
 function shot(w, set, view, mode) { const keep = { ...w.view }; Object.assign(w.view, view); renderWorld(w, set, mode); Object.assign(w.view, keep); const b = new Uint8Array(set.W * set.H * 4); renderer.readRenderTargetPixels(set.out, 0, 0, set.W, set.H, b); return b; }
 const pixTex = (c) => { const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; return t; };
 // 畫布上那張小畫：一張彩色、一張鉛筆稿；v 由 0 到 1，從左上往右下刷滿
 function paintingOf(w, set, view, modes = [1, 2], rest = 0.44) {
   const [A, B] = modes.map((m) => shot(w, set, view, m)), { W, H } = set, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H), tex = pixTex(c), rnd = (i) => { const x = Math.sin(i * 91.7) * 4375.5; return x - Math.floor(x); };
-  const o = { tex, done: false, redraw(v) { const s = o.done ? 2 : rest + v * (1.19 - rest); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, j = ((H - 1 - y) * W + x) * 4, row = Math.floor(y / 4), src = (x / W) * 0.45 + (y / H) * 0.62 + (rnd(row + 3) - 0.5) * 0.22 < s ? A : B; for (let k = 0; k < 3; k++) im.data[i + k] = SRGB[src[j + k]]; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); tex.needsUpdate = true; } };
+  const o = { tex, done: false, redraw(v) { const s = o.done ? 2 : rest + v * (1.19 - rest); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, j = ((H - 1 - y) * W + x) * 4, row = Math.floor(y / 4), src = (x / W) * 0.45 + (y / H) * 0.62 + (rnd(row + 3) - 0.5) * 0.22 < s ? A : B; for (let k = 0; k < 3; k++) im.data[i + k] = src[j + k]; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); tex.needsUpdate = true; } };
   o.redraw(0); return o;
 }
 // 電腦螢幕：平常幾行程式；碰到就多跑幾行、一條亮線往上下打開，出現用像素拼的蝴蝶結（就是那片地磚從正上方看）。off：關掉之後剩一個點，再回到程式
 function screenOf(w, set, view) {
   const A = shot(w, set, view, 3), P = document.createElement('canvas'), c = document.createElement('canvas'); P.width = set.W; P.height = set.H; c.width = 120; c.height = 69; const q = P.getContext('2d'), im = q.createImageData(set.W, set.H), g = c.getContext('2d'), tex = pixTex(c); g.imageSmoothingEnabled = false;
-  for (let y = 0; y < set.H; y++) for (let x = 0; x < set.W; x++) { const i = (y * set.W + x) * 4, j = ((set.H - 1 - y) * set.W + x) * 4; for (let k = 0; k < 3; k++) im.data[i + k] = SRGB[A[j + k]]; im.data[i + 3] = 255; } q.putImageData(im, 0, 0);
+  for (let y = 0; y < set.H; y++) for (let x = 0; x < set.W; x++) { const i = (y * set.W + x) * 4, j = ((set.H - 1 - y) * set.W + x) * 4; for (let k = 0; k < 3; k++) im.data[i + k] = A[j + k]; im.data[i + 3] = 255; } q.putImageData(im, 0, 0);
   const R = (f, x, y, W, H = 1) => { g.fillStyle = f; g.fillRect(x * 3, y * 3, W * 3, H * 3); }, L = [[3, 9], [5, 14], [5, 11], [7, 17], [5, 8], [3, 12]];
   const code = (n, lit) => { R(lit ? '#123a33' : '#1b4a40', 0, 0, 40, 23); R(lit ? '#1f6a58' : '#2b7a66', 0, 0, 40, 3); R('#9fe6d0', 2, 1, 1); R('#9fe6d0', 4, 1, 1); for (let i = 0; i < n; i++) { R(i % 3 === 1 ? '#e8c46a' : '#8fe0c6', L[i][0], 5 + i * 3, 3); R('#5fae98', L[i][0] + 4, 5 + i * 3, L[i][1]); } if (n < 6) R('#9fe6d0', 3, 5 + n * 3, 2, 2); };
   const o = { tex, done: false, redraw(v) { if (o.done || v >= 0.9) g.drawImage(P, 0, 0, 120, 69); else { code(v <= 0 ? 2 : Math.min(6, 2 + Math.floor(v * 10)), v > 0); if (v > 0.5) { const h = Math.max(1, Math.round((v - 0.5) / 0.4 * 34)); g.fillStyle = '#eafff7'; g.fillRect(0, 33 - h, 120, h * 2 + 3); if (h > 2) g.drawImage(P, 0, (34.5 - h) / 69 * P.height, P.width, h * 2 / 69 * P.height, 0, 34 - h, 120, h * 2 + 1); } } tex.needsUpdate = true; },
