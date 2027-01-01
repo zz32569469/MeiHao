@@ -97,12 +97,12 @@ function placeCamera(w, W, H) {
 
 // ---- ALICe：呼吸 4 格、走路 8 格，1 貼圖像素＝1 畫面像素，永遠面向鏡頭；每個世界一份 ------------------------------
 const SEQ = [0, 0, 0, 0, 0, 0, 1, 3, 2, 2, 3, 1], YAWN = [1, 2, 3, 4, 4, 4, 4, 4, 4, 3, 2, 5], STRIDE = 7.25;
-// 趴桌睡，一拍 1/6 秒：坐下、托臉發呆、頭往下沉、收手疊好、趴下去，睡著後吸氣 5 拍、吐氣 6 拍一直循環；叫醒時倒著起身再走
-const NAP = [[0, 1], [1, 2], [2, 6], [3, 4], [4, 1], [5, 1], [6, 3], [7, 2], [8, 1], [9, 3], [10, 8]].flatMap(([f, n]) => Array(n).fill(f)), ASLEEP = NAP.indexOf(10), RISE = [8, 7, 6, 6, 1, 0];
+// 趴桌睡，一拍 1/6 秒：先看凳子、伸手搭住、拉到身後、坐下，再托臉發呆、頭往下沉、收手疊好、趴下去，睡著後吸氣 5 拍、吐氣 6 拍一直循環；叫醒時倒著起身再走
+const NAP = [[12, 2], [13, 1], [14, 2], [17, 1], [15, 1], [18, 1], [16, 2], [19, 1], [1, 2], [2, 6], [3, 4], [4, 1], [5, 1], [6, 3], [7, 2], [8, 1], [9, 3], [10, 8]].flatMap(([f, n]) => Array(n).fill(f)), ASLEEP = NAP.indexOf(10), RISE = [8, 7, 6, 6, 1, 19, 16, 15, 17, 14, 12], FROM = { 0: 12, 13: 12, 18: 15 };   // FROM：坐下到一半就被叫走，從哪一格開始起身
 const toPx = ([x, y]) => [Math.round((x - y) * S * Math.SQRT1_2), Math.round((x + y) * S * Math.SQRT1_2 / 2)], toG = ([u, v]) => { const d = u / (S * Math.SQRT1_2), m = 2 * v / (S * Math.SQRT1_2); return [(m + d) / 2, (m - d) / 2]; };
 const sheet = (f, n, w) => new Promise((ok) => new THREE.TextureLoader().load(`${base}/studio/${f}.png`, (t) => { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / n, 1); ok({ t, n, w }); }, undefined, () => ok(null)));
-const sheets = Promise.all([sheet('alice-idle', 4, 58), sheet('alice-idle-l', 4, 58), sheet('alice-walk', 8, 65), sheet('alice-walk-l', 8, 65), sheet('alice-yawn', 6, 61), sheet('alice-nap', 12, 107)]);
-function addGirl(w, [a, b, c, d, y, z]) {
+const sheets = Promise.all([sheet('alice-idle', 4, 58), sheet('alice-idle-l', 4, 58), sheet('alice-walk', 8, 65), sheet('alice-walk-l', 8, 65), sheet('alice-yawn', 6, 61), sheet('alice-nap', 20, 107), sheet('alice-nap-shade', 20, 107)]);
+function addGirl(w, [a, b, c, d, y, z, zs]) {
   const { home, places, around } = w.girl, own = (s) => ({ ...s, t: s.t.clone() }), SH = { idle1: own(a), 'idle-1': own(b), walk1: own(c), 'walk-1': own(d), yawn1: own(y), nap1: own(z) };
   const uTan = { value: 0.577 }, uShow = { value: 1 }, uFront = { value: 0 }, uDye = { value: new THREE.Color(w.dye ?? 0x255042) }, me = { at: toPx(home), face: home[2], walk: null, acc: 0, show: true };
   const shade = w.add(new THREE.CircleGeometry(0.24, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b1a1c, transparent: true, opacity: NIGHT ? 0.45 : 0.34 }), home[0], home[1], 0.027, { cast: false });
@@ -111,8 +111,11 @@ function addGirl(w, [a, b, c, d, y, z]) {
   const m = new THREE.SpriteMaterial({ map: SH.idle1.t, alphaTest: 0.5, color: NIGHT ? w.girlTint ?? 0x9dabb2 : 0xffffff }); m.onBeforeCompile = upright(false); m.customProgramCacheKey = () => 'girl';
   const mf = new THREE.SpriteMaterial({ map: SH.idle1.t, alphaTest: 0.5, blending: THREE.NoBlending }); mf.onBeforeCompile = upright(true); mf.customProgramCacheKey = () => 'girlFlat';
   const girl = new THREE.Sprite(m); girl.center.set(0.5, 2 / 122); girl.layers.enable(9); w.scene.add(girl); w.girlMesh = girl; w.girlFlat = mf; w.uTan = uTan; w.uShow = uShow; w.uDye = uDye; w.me = me;
+  // 趴桌睡時的接觸影：手、手肘壓著桌面、坐在墊子上的暗邊，和人同一格、同一個位置
+  const press = own(zs), pm = new THREE.SpriteMaterial({ map: press.t, transparent: true, depthWrite: false, alphaTest: 0.05, opacity: NIGHT ? 1 : 0.9 }); pm.onBeforeCompile = upright(false); pm.customProgramCacheKey = () => 'girlShade';
+  const contact = new THREE.Sprite(pm); contact.center.set(42 / 107, 2 / 122); contact.visible = false; girl.add(contact);
   const seat = Object.keys(places).filter((k) => w.girl.act?.[k] === 'nap').map((k) => toPx(places[k]))[0];   // 站在位子旁邊時畫在凳子前面
-  function pose(kind, f) { const s = SH[kind + me.face]; s.t.offset.x = f / s.n; m.map = mf.map = s.t; girl.scale.set(s.w / S, 122 / S, 1); girl.center.x = kind === 'yawn' ? 31 / 61 : kind === 'nap' ? 42 / 107 : 0.5; uFront.value = kind === 'nap' ? 0.9 : seat && Math.hypot(me.at[0] - seat[0], me.at[1] - seat[1]) < 24 ? 0.3 : 0; const g = toG(me.at); girl.position.set(g[0], 0.03, g[1]); shade.position.set(g[0], 0.027, g[1] - 0.01); shade.visible = me.show; }
+  function pose(kind, f) { const s = SH[kind + me.face]; s.t.offset.x = f / s.n; m.map = mf.map = s.t; contact.visible = kind === 'nap'; press.t.offset.x = f / press.n; w.onPose?.(kind, f); girl.scale.set(s.w / S, 122 / S, 1); girl.center.x = kind === 'yawn' ? 31 / 61 : kind === 'nap' ? 42 / 107 : 0.5; uFront.value = kind === 'nap' ? 0.9 : seat && Math.hypot(me.at[0] - seat[0], me.at[1] - seat[1]) < 24 ? 0.3 : 0; const g = toG(me.at); girl.position.set(g[0], 0.03, g[1]); shade.position.set(g[0], 0.027, g[1] - 0.01); shade.visible = me.show; }
   function arrive(p, end) { me.walk = me.nap = null; me.at = end; me.face = p[2]; me.play = -1; pose('idle', 0); w.doze?.(); }
   w.doAct = (k) => { if (w.girl.act[k] !== 'nap') { me.play = 0; return; } me.nap = { i: CALM ? NAP.length + 9 : 0, f: 0 }; if (CALM) pose('nap', me.nap.f = 10); w.doze?.(); };
   w.slept = () => (me.nap && !me.walk ? Math.max(0, me.nap.i - ASLEEP) : 0);   // 睡著幾拍了
@@ -122,7 +125,7 @@ function addGirl(w, [a, b, c, d, y, z]) {
   w.breathe = (beat) => { if (me.walk) return false; if (me.nap) { const q = me.nap, i = q.i++, f = i < NAP.length ? NAP[i] : (i - NAP.length) % 11 < 5 ? 11 : 10, was = q.f; pose('nap', q.f = f); return f !== was || i < ASLEEP + 12; } if (me.play >= 0) { pose('yawn', YAWN[me.play]); me.play = me.play < 11 ? me.play + 1 : -1; return true; } pose('idle', SEQ[beat % 12]); return SEQ[beat % 12] !== SEQ[(beat + 11) % 12]; };   // 站到圓台上會打一次哈欠
   w.goTo = (k, done) => {   // 路上碰到擋路的東西就從前面繞；每格走一樣遠，最後一格剛好是兩腳併攏，接站著才不會跳
     const p = Array.isArray(k) ? k : places[k], end = toPx(p), a = toG(me.at), dx = p[0] - a[0], dy = p[1] - a[1]; let mid = [];
-    if (me.nap && !CALM) { if (!me.walk && Math.hypot(end[0] - me.at[0], end[1] - me.at[1]) < STRIDE) return; const was = me.walk?.rise; me.walk = { p, end, k, done, rise: was ?? RISE.filter((f) => f < me.nap.f) }; if (!was) me.acc = 1 / 6; return; }   // 趴著的話先起身
+    if (me.nap && !CALM) { if (!me.walk && Math.hypot(end[0] - me.at[0], end[1] - me.at[1]) < STRIDE) return; const was = me.walk?.rise; me.walk = { p, end, k, done, rise: was ?? RISE.slice(Math.max(0, me.nap.f > 11 || !me.nap.f ? RISE.indexOf(FROM[me.nap.f] ?? me.nap.f) : RISE.findIndex((f) => f > 11 || f < me.nap.f))) }; if (!was) me.acc = 1 / 6; return; }   // 趴著的話先起身
     if (around) { const q = Math.max(0, Math.min(1, ((around.at[0] - a[0]) * dx + (around.at[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(a[0] + dx * q - around.at[0], a[1] + dy * q - around.at[1]) < around.r) mid = [toPx(around.via)]; }
     me.play = -1; const pts = [me.at, ...mid, end], len = pts.slice(1).map((b, i) => Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1])), L = len.reduce((x, y) => x + y, 0);
     if (L < STRIDE || CALM) { arrive(p, end); done?.(); return; }
